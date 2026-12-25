@@ -23,13 +23,13 @@ List<Match> getSummary()
 record Match(String homeTeam, String awayTeam, int homeScore, int awayScore)
 ```
 
-The minimal `getSummary()` from [Start a new match](start-new-match.md) already returns the matches. This operation adds the ordering.
+The minimal `getSummary()` from [Start a new match](start-new-match.md) already returns the matches, and the scoreboard already keeps them in this order. This operation promises the order and covers it with scenarios.
 
 ## Decisions
 
 - **The summary is an unmodifiable snapshot.** Later changes to the scoreboard do not affect a summary that was already returned, and changing the list is not possible.
-- **"Most recently started" uses a start counter, not a clock.** Two matches can start within the same clock tick, and a clock can be set back. The counter always gives a clear order.
-- **Matches are sorted on each call.** Few World Cup matches are live at once, so keeping them permanently sorted is not worth the complexity.
+- **"Most recently started" uses the order in which matches were added, not a clock.** Two matches can start within the same clock tick, and a clock can be set back. Each match gets the next number from a counter when it starts, and keeps it when its score changes.
+- **Matches are always kept in summary order.** In our measurements this made a sorted summary about 2 to 6 times faster than sorting a copied list. The trade-offs are that starting a match takes up to about twice as long, a score update must move the match to its new place, and the lock is held while all matches are copied.
 - **The library returns data, not formatted text.** Callers decide how to display it.
 
 ## PRD example
