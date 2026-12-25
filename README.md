@@ -2,7 +2,7 @@
 
 A plain Java library that keeps the scores of World Cup matches in progress. It has no UI, REST API or database.
 
-**Status:** starting a match works. The other operations are planned but not implemented yet, and the summary does not promise an order so far. This document describes the intended behaviour.
+**Status:** starting a match and updating its score work. The other operations are planned but not implemented yet, and the summary does not promise an order so far. This document describes the intended behaviour.
 
 ## Operations
 
@@ -25,6 +25,7 @@ The requirements leave some questions open. We assume that:
 - Team names must not be missing or blank. Outer spaces, including non-breaking ones, are removed. Comparison ignores case and whether an accented letter is stored as one character or two, but not the accent itself: "Turkiye" is not "Türkiye".
 - Team names are not checked against a list of World Cup teams, because the list changes with every tournament.
 - Scores cannot be negative. There is no upper limit, because any limit would be arbitrary.
+- Sending the current score again is not an error, because a data feed can repeat an update.
 - Only matches in progress matter, so finished matches are not kept.
 - Live data for simultaneous matches can arrive in parallel, so the library must be thread-safe.
 - Thousands of matches can be live at once. A World Cup has far fewer, but the library should not slow down if it is used more widely.
@@ -38,6 +39,7 @@ The requirements leave some questions open. We assume that:
 | A score can go down | A goal can be disallowed after a VAR review | Updates that arrive in the wrong order cannot be detected |
 | Finished matches are removed | Keeping them would need a rule for how long to store them | A caller that needs the final score must read it before finishing the match |
 | Invalid input and conflicts with the current state throw exceptions, and the rejected call changes nothing | Ignoring a mistake, such as a misspelled team name, would hide it | Callers must handle the exceptions, for example when they finish a match twice |
+| Callers use the `Scoreboard` interface, and `InMemoryScoreboard` implements it | The way matches are stored can change without changing the callers | There is one more type, with only one implementation so far |
 | Matches are stored in a map by team name, with one entry for each of the two teams, and in a sorted set | The map finds any match directly, and the set keeps the summary order | Every change must update both, and they use more memory than a list |
 | The order in which matches were added decides which is more recent, not a clock | Each match gets the next number from a counter. Two matches can start in the same clock tick, and a clock can be set back | The scoreboard does not know the time a match started |
 | Matches are always kept in summary order, not sorted on each call | In our measurements this made a sorted summary about 2 to 6 times faster than sorting a copied list | Starting a match takes up to about twice as long, and a score update must move the match to its new place |
@@ -73,7 +75,7 @@ This runs the tests and checks the code format. The formatter [crashes on JDK 27
 
 ## Performance
 
-[ScoreboardBenchmark](src/test/java/org/worldcup/scoreboard/ScoreboardBenchmark.java) measures the operations that exist so far. The run takes about three minutes and is not part of `mvn verify`:
+[ScoreboardBenchmark](src/test/java/org/worldcup/scoreboard/ScoreboardBenchmark.java) measures starting matches and reading the summary. The run takes about three minutes and is not part of `mvn verify`:
 
 ```shell
 mvn test-compile exec:exec
@@ -92,7 +94,7 @@ Average times on an Apple M1 Pro with JDK 25, a 4 GB heap and the default G1 gar
 - The time to start one match is the time to fill an empty scoreboard to that size, divided by the number of matches. It was measured again after the comparison of team names changed. The summary times are from the earlier baseline.
 - The summary takes about 100 times longer at 1,000,000 matches than at 100,000. Most of this jump comes from the garbage collector, not the algorithm: at 100,000, G1 moves the matches closer together in memory during warm-up, which makes them faster to read. At 1,000,000 this does not happen during the run. In the same memory state, the summary takes 12 to 20 times longer for 10 times the matches. [The performance test document](docs/prd/performance-test.md) has the details and the results for other garbage collectors.
 - Other operations wait while a summary is being copied.
-- All scores are 0 - 0 in this benchmark, because scores cannot be updated yet.
+- All scores are 0 - 0 in this benchmark. Updating a score is not measured yet.
 
 ## Use of AI
 

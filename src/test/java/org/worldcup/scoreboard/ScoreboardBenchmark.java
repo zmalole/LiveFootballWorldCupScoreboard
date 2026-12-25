@@ -13,6 +13,7 @@ import org.openjdk.jmh.annotations.Scope;
 import org.openjdk.jmh.annotations.Setup;
 import org.openjdk.jmh.annotations.State;
 import org.openjdk.jmh.annotations.Warmup;
+import org.worldcup.scoreboard.model.Match;
 
 /** Measures the scoreboard with up to a million live matches. Run it with {@code mvn test-compile exec:exec}. */
 @State(Scope.Benchmark)
@@ -46,7 +47,7 @@ public class ScoreboardBenchmark {
     /** Fills an empty scoreboard. Divide the result by the number of matches to get the cost of one start. */
     @Benchmark
     public Scoreboard startAllMatches() {
-        Scoreboard filled = new Scoreboard();
+        Scoreboard filled = new InMemoryScoreboard();
         for (int i = 0; i < liveMatches; i++) {
             filled.startMatch(homeTeams[i], awayTeams[i]);
         }

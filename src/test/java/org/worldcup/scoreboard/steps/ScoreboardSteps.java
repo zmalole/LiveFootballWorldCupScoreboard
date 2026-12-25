@@ -16,8 +16,9 @@ import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.worldcup.scoreboard.ConcurrentCalls;
-import org.worldcup.scoreboard.Match;
+import org.worldcup.scoreboard.InMemoryScoreboard;
 import org.worldcup.scoreboard.Scoreboard;
+import org.worldcup.scoreboard.model.Match;
 
 public class ScoreboardSteps {
 
@@ -46,12 +47,18 @@ public class ScoreboardSteps {
 
     @Given("an empty scoreboard")
     public void anEmptyScoreboard() {
-        scoreboard = new Scoreboard();
+        scoreboard = new InMemoryScoreboard();
     }
 
     @Given("a match in progress between home team {string} and away team {string}")
     public void aMatchInProgress(String homeTeam, String awayTeam) {
         scoreboard.startMatch(homeTeam, awayTeam);
+    }
+
+    @Given("a match in progress with the score {string} {int} - {int} {string}")
+    public void aMatchInProgressWithTheScore(String homeTeam, int homeScore, int awayScore, String awayTeam) {
+        scoreboard.startMatch(homeTeam, awayTeam);
+        scoreboard.updateScore(homeTeam, awayTeam, homeScore, awayScore);
     }
 
     @When("I start a match between home team {team} and away team {team}")
@@ -68,13 +75,27 @@ public class ScoreboardSteps {
         }
     }
 
-    @Then("the match is rejected as invalid input")
-    public void theMatchIsRejectedAsInvalidInput() {
+    @When("I update the score to {team} {int} - {int} {team}")
+    public void iUpdateTheScore(String homeTeam, int homeScore, int awayScore, String awayTeam) {
+        scoreboard.updateScore(homeTeam, awayTeam, homeScore, awayScore);
+    }
+
+    @When("I try to update the score to {team} {int} - {int} {team}")
+    public void iTryToUpdateTheScore(String homeTeam, int homeScore, int awayScore, String awayTeam) {
+        try {
+            scoreboard.updateScore(homeTeam, awayTeam, homeScore, awayScore);
+        } catch (RuntimeException e) {
+            rejection = e;
+        }
+    }
+
+    @Then("the match/update is rejected as invalid input")
+    public void isRejectedAsInvalidInput() {
         assertInstanceOf(IllegalArgumentException.class, rejection);
     }
 
-    @Then("the match is rejected as a conflict")
-    public void theMatchIsRejectedAsAConflict() {
+    @Then("the match/update is rejected as a conflict")
+    public void isRejectedAsAConflict() {
         assertInstanceOf(IllegalStateException.class, rejection);
     }
 
@@ -128,7 +149,9 @@ public class ScoreboardSteps {
 
     @Given("{int} empty scoreboards")
     public void emptyScoreboards(int count) {
-        scoreboards = Stream.generate(Scoreboard::new).limit(count).toList();
+        scoreboards = Stream.<Scoreboard>generate(InMemoryScoreboard::new)
+                .limit(count)
+                .toList();
     }
 
     @When(

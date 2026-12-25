@@ -71,7 +71,7 @@ Measured on 2026-12-25 on the same machine, after team names began to match rega
 
 Investigated on 2026-12-25 on the same machine and code. The two sizes were measured in different memory states:
 
-- **Reading the summary walks a tree.** `Scoreboard` keeps the matches sorted in a `TreeSet`. The walk goes from node to node, so it is faster when neighbouring nodes are close together in memory.
+- **Reading the summary walks a tree.** `InMemoryScoreboard` keeps the matches sorted in a `TreeSet`. The walk goes from node to node, so it is faster when neighbouring nodes are close together in memory.
 - **New nodes are far apart.** Starting a match also creates temporary objects, which leave gaps between the nodes.
 - **G1 closes the gaps.** A young collection copies the objects that are still in use closer together. The typical distance between neighbouring nodes falls to about a quarter.
 - **Only the smaller size benefits.** At 100,000 matches, the benchmark triggers these collections during warm-up, and the time falls from about 6.4 ms to 0.8 ms. At 1,000,000 the only collection runs very early, and none runs during measurement.
@@ -102,7 +102,7 @@ The unchanged `getSummary` benchmark, with only the collector replaced:
 
 ### What this means
 
-- `Scoreboard` does not need to change. With thousands of matches the summary takes far less than 1 ms, and even the slowest collector takes about 7 ms at 100,000.
+- `InMemoryScoreboard` does not need to change. With thousands of matches the summary takes far less than 1 ms, and even the slowest collector takes about 7 ms at 100,000.
 - 75 ms is realistic for a scoreboard that has just been filled. With G1, it should approach 15 ms once young collections have run.
 - The application that uses the library chooses the collector, not the library.
 
@@ -115,9 +115,9 @@ The extra measurements used temporary benchmarks that are not in the repository.
 
 ## Limits
 
-- **Scores:** every match is 0 - 0, because scores cannot be updated yet. Sorting by different totals is not measured.
+- **Scores:** every match is 0 - 0. Sorting by different totals is not measured.
 - **Threads:** one thread makes all calls, so waiting for the lock is not measured. Other operations wait while a summary is copied.
-- **Missing operations:** updating a score, finishing a match and finding a team's match have no benchmark, because they are not built yet.
+- **Missing operations:** updating a score, finishing a match and finding a team's match have no benchmark yet. They are added in the [final run](#final-run).
 
 ## Final run
 
