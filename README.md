@@ -79,7 +79,7 @@ This runs the tests and checks the code format. The formatter [crashes on JDK 27
 mvn test-compile exec:exec
 ```
 
-Average times on an Apple M1 Pro with JDK 25 and a 4 GB heap:
+Average times on an Apple M1 Pro with JDK 25, a 4 GB heap and the default G1 garbage collector:
 
 | Live matches | Start one match | Get a summary |
 |---:|---:|---:|
@@ -90,6 +90,7 @@ Average times on an Apple M1 Pro with JDK 25 and a 4 GB heap:
 | 1,000,000 | 0.44 µs | 76 ms |
 
 - The time to start one match is the time to fill an empty scoreboard to that size, divided by the number of matches.
+- The summary takes about 100 times longer at 1,000,000 matches than at 100,000. Most of this jump comes from the garbage collector, not the algorithm: at 100,000, G1 moves the matches closer together in memory during warm-up, which makes them faster to read. At 1,000,000 this does not happen during the run. In the same memory state, the summary takes 12 to 20 times longer for 10 times the matches. [The performance test document](docs/prd/performance-test.md) has the details and the results for other garbage collectors.
 - Other operations wait while a summary is being copied.
 - All scores are 0 - 0 in this benchmark, because scores cannot be updated yet.
 
