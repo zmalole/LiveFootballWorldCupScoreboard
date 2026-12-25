@@ -1,0 +1,11 @@
+# Working files of the AI.md hook (pending prompts, lock, error log)
+.claude/hooks/.state/
+
+# Maven build output, including the Cucumber report read by the ATDD hook
+target/
+
+# Python bytecode of the hooks
+__pycache__/
+
+# macOS Finder metadata
+.DS_Store
