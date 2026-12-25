@@ -3,14 +3,14 @@
 ## Summary
 
 <!-- ai-summary:start -->
-Claude Code with the Claude Opus 5.6 model is the only AI tool recorded in this log. It set up the project (Maven, Cucumber, `CLAUDE.md`, git, and hooks that keep this log, enforce scenario-first development, format Java code and run `mvn verify`), wrote the planning documents and `README.md`, and built the first operation, "Start a new match", with its tests and benchmarks; the other operations are planned but not built. The user set the ATDD/BDD approach, the stack and the formatter, and approved a plan before most changes, once declining it first to see the logging script. The user also made the main product decisions, often by accepting Claude's recommendation: teams identify a match, a score update sends both totals and may lower them, the library is thread-safe, and the additional operation finds a team's live match. They limited the first scenario to a failing test before allowing the code, and later required support for thousands of live matches and benchmarks up to a million. Claude reported that all Cucumber and JUnit tests and the format check pass on Java 25, that both thread scenarios failed when the lock was left out, and that one JUnit test for reading during starts would not notice a missing lock; the log does not record a separate code review or test run by the user. The way matches are stored changed most: a list became a map by team name, then a planned list with a set was dropped because measurements contradicted Claude's expectation, and the user chose a map with a sorted set, which makes the summary faster but starting a match slower. Sorting by total score is already in the code but not tested yet, because scores cannot be updated.
+Claude Code with the Claude Opus 5.6 model is the only AI tool recorded in this log. It set up the project (Maven, Cucumber, `CLAUDE.md`, git, and hooks that keep this log, enforce scenario-first development, format Java code and run `mvn verify`), wrote the planning documents and `README.md`, and built the first operation, "Start a new match", with its tests and benchmarks; the other operations are planned but not built. The user set the ATDD/BDD approach, the stack and the formatter, approved a plan before most changes, and made the main product decisions, often by accepting Claude's recommendation: teams identify a match, a score update sends both totals and may lower them, the library is thread-safe, and the additional operation finds a team's live match. They also limited the first scenario to a failing test before allowing the code, required support for thousands of live matches with benchmarks up to a million, and asked why the largest summary was so slow and whether other garbage collectors behave the same; Claude's measurements pointed to memory layout after garbage collection rather than the algorithm, so the code was left unchanged. A code review that the user started with Claude Code found two faults in how team names were compared and cleaned, and the user had both fixed. Claude reported that each new scenario for these fixes failed first, that all Cucumber and JUnit tests and the format check then passed, and that one earlier JUnit test would not notice a missing lock; the log does not record a manual code review or test run by the user. Several things changed along the way: matches moved from a list to a map by team name and then to a map with a sorted set, after measurements contradicted Claude's first recommendation, and a benchmark showed that the first version of the name fix slowed down starting a match, so Claude reduced the repeated work, although starts remain slower than before the fix. Sorting by total score is already in the code but not tested yet, because scores cannot be updated.
 <!-- ai-summary:end -->
 
 <!-- ai-figures:start -->
-- **Prompts:** 37 in 13 sessions, 2026-12-25
-- **Models:** claude-opus-5-6 ×37
-- **Tools:** Bash ×148, Write ×59, Read ×39, ExitPlanMode ×26, ToolSearch ×21, Edit ×18, AskUserQuestion ×12, Agent ×3
-- **Tokens:** 14,690,839 input · 224,989 output (plus subagents: 878,758 input · 27,114 output)
+- **Prompts:** 44 in 15 sessions, 2026-12-25
+- **Models:** claude-opus-5-6 ×43
+- **Tools:** Bash ×175, Write ×61, Read ×51, Edit ×36, ExitPlanMode ×28, ToolSearch ×23, AskUserQuestion ×12, Agent ×3
+- **Tokens:** 17,231,718 input · 248,732 output (plus subagents: 878,758 input · 27,114 output)
 - **Project files changed:** 25
 
 ### Artifacts
@@ -40,6 +40,8 @@ Claude Code with the Claude Opus 5.6 model is the only AI tool recorded in this 
 - Plan: [Refactor to option 4: map by team plus a sorted set](docs/ai/plans/2026-12-25-132824-refactor-to-option-4-map-by-team-plus-a-sorted-set.md)
 - Plan: [Describe the benchmark in docs/prd/performance-test.md](docs/ai/plans/2026-12-25-153350-describe-the-benchmark-in-docs-prd-performance-test-md.md)
 - Plan: [Test the summary with ZGC, Shenandoah and Epsilon](docs/ai/plans/2026-12-25-155945-test-the-summary-with-zgc-shenandoah-and-epsilon.md)
+- Plan: [Recognise the same team name in any spelling variant](docs/ai/plans/2026-12-25-163359-recognise-the-same-team-name-in-any-spelling-variant.md)
+- Plan: [Update the AI usage summary in AI.md](docs/ai/plans/2026-12-25-164407-update-the-ai-usage-summary-in-ai-md.md)
 - Document: `docs/prd/ODDS and Data - JAVA Coding Task.pdf`
 - Document: `CLAUDE.md`
 - Document: `docs/prd/start-new-match.md`
@@ -1477,4 +1479,235 @@ Session `a24721b5` · Claude Code 2.1.352 · branch `feature/start-new-match` ·
 </details>
 
 <!-- ai-log {"date": "2026-12-25", "session": "a24721b5", "model": "claude-opus-5-6", "tools": {"Bash": 1}, "files": [], "plans": [], "docs": ["CLAUDE.md"], "input": 164889, "output": 724, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 16:23:03+01:00 · claude-opus-5-6 · auto mode
+
+Session `a24721b5` · Claude Code 2.1.352 · branch `feature/start-new-match` · 25s · completed
+
+**Prompt**
+
+> Commit and push to a new branch. Open a PR to develop
+
+- **Documents used:** `CLAUDE.md`
+- **Tools:** Bash ×3
+- **Tokens:** 350,571 input (343,100 cache read, 7,461 cache write) · 2,136 output
+- **Context:** 90,993 / 1,000,000 (9%)
+
+<details><summary>Claude's reply</summary>
+
+> The pull request to `develop` is open: https://github.com/zmalole/LiveFootballWorldCupScoreboard/pull/4
+>
+> The new branch is `docs/performance-test`, created from the latest `develop`, which already includes your merged PR #3. It has two commits:
+>
+> 1. **Document the performance test and explain the summary times:** `docs/prd/performance-test.md` and `README.md`.
+> 2. **Log AI use for the performance test:** `AI.md` and the two plans from this work in `docs/ai/plans/`.
+>
+> - **Checks:** I didn't run `mvn verify`, because only documentation changed. GitHub hadn't yet worked out whether the PR can be merged cleanly when I checked.
+> - **AI log:** `AI.md` seems to update itself after each prompt, so it will probably show as changed again after this reply. That change isn't in the PR.
+> - **Local `develop`:** it's still four commits behind GitHub. Run `git pull` the next time you switch to it.
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "a24721b5", "model": "claude-opus-5-6", "tools": {"Bash": 3}, "files": [], "plans": [], "docs": ["CLAUDE.md"], "input": 350571, "output": 2136, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 16:24:49+01:00 · claude-opus-5-6 · auto mode
+
+Session `ef34c54d` · Claude Code 2.1.352 · branch `docs/performance-test` · 25s · completed
+
+**Prompt**
+
+> Open a PR from develop to master in remote
+
+- **Documents used:** `CLAUDE.md`
+- **Tools:** Bash ×5
+- **Tokens:** 248,006 input (206,127 cache read, 41,869 cache write) · 1,832 output
+- **Context:** 63,164 / 1,000,000 (6%)
+
+<details><summary>Claude's reply</summary>
+
+> I opened the PR from `develop` to `main`: https://github.com/zmalole/LiveFootballWorldCupScoreboard/pull/5. The remote has no `master` branch, so I used `main`, the default.
+>
+> - **Contents:** it brings in the "Start a new match" feature (#3) and the performance documentation (#4). The description also lists the known limits and the move from Java 21 to 25.
+> - **Not included:** your local changes to `AI.md` are uncommitted, so they are not in the PR.
+> - **Testing:** I didn't run the build again. The description cites the `mvn clean verify` result from #3 and says so.
+> - **Merge status:** GitHub was still checking for conflicts when I created the PR. I don't expect any, because `develop` already contains everything in `main` except its merge commits.
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "ef34c54d", "model": "claude-opus-5-6", "tools": {"Bash": 5}, "files": [], "plans": [], "docs": ["CLAUDE.md"], "input": 248006, "output": 1832, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 16:25:26+01:00 · auto mode
+
+Session `903c844f` · Claude Code 2.1.352 · branch `docs/performance-test` · incomplete
+
+**Prompt**
+
+> /code-review https://github.com/zmalole/LiveFootballWorldCupScoreboard/pull/5
+
+- **Documents used:** `CLAUDE.md`
+
+<!-- ai-log {"date": "2026-12-25", "session": "903c844f", "model": null, "tools": {}, "files": [], "plans": [], "docs": ["CLAUDE.md"], "input": 0, "output": 0, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 16:26:53+01:00 · claude-opus-5-6 · plan mode
+
+Session `903c844f` · Claude Code 2.1.352 · branch `docs/performance-test` · 6s · completed
+
+**Prompt**
+
+> <task-notification>
+> <task-id>a72187e077b89b468</task-id>
+> <output-file>/private/tmp/claude-501/-Users-omalyi-IdeaProjects-LiveFootballWorldCupScoreboard/a24721b5-5496-425b-8c3c-d701cdbc4206/tasks/a72187e077b89b468.output</output-file>
+> <status>completed</status>
+> <summary>Agent "/code-review https://github.com/zmalole/LiveFootb…" finished</summary>
+> <note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+> <result>```json
+> [
+>   {
+>     "file": "src/main/java/org/worldcup/scoreboard/Scoreboard.java",
+>     "line": 62,
+>     "summary": "The same team can be in two live matches, or play itself, when its name contains certain non-ASCII letters. `key()` only calls `toLowerCase(Locale.ROOT)`, which turns \"İ\" into \"i\" plus a combining dot and does not unify composed and decomposed accents. Fix: normalise the key (for example NFC) and fold case per character, as `equalsIgnoreCase` does, and add scenarios for such names.",
+>     "failure_scenario": "startMatch(\"Türkiye\", \"Spain\") followed by startMatch(\"TÜRKİYE\", \"Brazil\") succeeds, because the keys \"türkiye\" and \"türki̇ye\" differ. The team is then in two live matches, although the documented rule says comparison ignores case. The same happens with \"Curaçao\" sent once with a composed ç and once with c plus a combining cedilla.",
+>     "severity": "important"
+>   },
+>   {
+>     "file": "src/main/java/org/worldcup/scoreboard/Scoreboard.java",
+>     "line": 54,
+>     "summary": "A team name that looks blank, or has invisible outer spaces, is accepted if the space is a non-breaking space. `cleanName` relies on `isBlank()` and `strip()`, which use `Character.isWhitespace` and so exclude U+00A0, U+2007 and U+202F. Fix: also treat `Character.isSpaceChar` characters as outer spaces when trimming and checking for blank names.",
+>     "failure_scenario": "startMatch(\"\\u00A0\", \"Canada\") starts a match with an invisible home team instead of throwing IllegalArgumentException. With \"Mexico\" already playing, startMatch(\"Mexico\\u00A0\", \"Spain\"), as copied from a web page, puts Mexico in a second live match.",
+>     "severity": "important"
+>   }
+> ]
+> ```</result>
+> <usage><subagent_tokens>131713</subagent_tokens><tool_uses>18</tool_uses><duration_ms>86713</duration_ms></usage>
+> </task-notification>
+
+- **Documents used:** `CLAUDE.md`
+- **Tokens:** 24,570 input (21,030 cache read, 3,538 cache write) · 660 output
+- **Context:** 25,230 / 1,000,000 (3%)
+
+<details><summary>Claude's reply</summary>
+
+> The review of [PR #5](https://github.com/zmalole/LiveFootballWorldCupScoreboard/pull/5) found two issues, both in how `Scoreboard.java` cleans and compares team names. I haven't reproduced either one or changed any code.
+>
+> 1. **The same team can end up in two live matches** (`src/main/java/org/worldcup/scoreboard/Scoreboard.java:62`). `key()` only calls `toLowerCase(Locale.ROOT)`, which misses some non-ASCII names:
+>    - **Different case:** "Türkiye" and "TÜRKİYE" get different keys, because `İ` lowercases to `i` plus a combining dot.
+>    - **Different encoding:** "Curaçao" written with a single `ç` doesn't match the version written as `c` plus a combining cedilla.
+>    - **Suggested fix:** normalise the key (for example to NFC) and fold case per character, as `equalsIgnoreCase` does.
+>
+> 2. **Non-breaking spaces get past the name checks** (`src/main/java/org/worldcup/scoreboard/Scoreboard.java:54`). `isBlank()` and `strip()` don't treat U+00A0, U+2007 or U+202F as whitespace:
+>    - **Blank name:** a name made only of a non-breaking space is accepted as a team.
+>    - **Duplicate team:** "Mexico" with a trailing non-breaking space, as you might get when copying from a web page, can start a second live match.
+>    - **Suggested fix:** also treat `Character.isSpaceChar` characters as outer spaces when trimming and checking for blanks.
+>
+> The review rated both as important. I'd fix both, starting with the first: "Türkiye" is a realistic World Cup name, and the documented rule says comparison ignores case. The second matters mostly if names come from pasted or scraped text.
+>
+> Do you want me to fix them? I'd work on the PR's branch and start each fix with a failing scenario, as your ATDD rules require.
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "903c844f", "model": "claude-opus-5-6", "tools": {}, "files": [], "plans": [], "docs": ["CLAUDE.md"], "input": 24570, "output": 660, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 16:32:59+01:00 · claude-opus-5-6 · plan mode
+
+Session `903c844f` · Claude Code 2.1.352 · branch `docs/performance-test` · 9m 18s · completed
+
+**Prompt**
+
+> Fix both
+
+- **Plan approved:** [Recognise the same team name in any spelling variant](docs/ai/plans/2026-12-25-163359-recognise-the-same-team-name-in-any-spelling-variant.md)
+- **Documents used:** `docs/prd/performance-test.md`, `CLAUDE.md`
+- **Files changed:** `~/.claude/plans/floating-riding-spindle-of-903c844f-d954-43c1-83c0-9e1abe722e6f.md`, `src/test/java/org/worldcup/scoreboard/steps/ScoreboardSteps.java`, `src/test/resources/features/start-new-match.feature`, `src/main/java/org/worldcup/scoreboard/Scoreboard.java`, `README.md`, `docs/prd/start-new-match.md`
+- **Tools:** Edit ×18, Bash ×12, Read ×8, ToolSearch ×1, Write ×1, ExitPlanMode ×1
+- **Tokens:** 873,434 input (805,883 cache read, 67,525 cache write) · 13,968 output
+- **Context:** 93,430 / 1,000,000 (9%)
+
+<details><summary>Claude's reply</summary>
+
+> Both bugs are fixed on a new local branch, `fix/team-name-comparison`, created from the head of PR #5. `mvn verify` passes with all 40 tests, and each new scenario failed before its fix. Nothing is committed or pushed yet.
+>
+> **What changed in `Scoreboard.java`**
+> - **Same team, different spelling:** "TÜRKİYE" now matches "Türkiye", and both ways of storing the `ç` in "Curaçao" match. The scoreboard still shows names as they were given.
+> - **Non-breaking spaces:** they are now removed around names, and a name made only of them is rejected as blank.
+>
+> **Still treated as different names**
+> - Names that differ by an actual letter don't match, such as "Turkiye" and "Türkiye".
+> - Zero-width characters are not removed, so a name containing one still counts as a different team.
+>
+> **Starting a match is slower**
+> - It now takes 0.24 to 0.59 µs, up from 0.16 to 0.44 µs (about 20 to 50% longer).
+> - My first version was 2 to 4 times slower than before the fix. I added a small refactoring that wasn't in the plan, so each name is prepared for comparison once instead of three times.
+>
+> **Docs:** I updated the name rules and start times in the README and the PRD docs. Summary times at 1,000,000 matches varied a lot between runs (57 ms, then 39 ms, against 76 ms in the baseline), although that code didn't change. The README keeps the baseline summary times, and `docs/prd/performance-test.md` has the new ones.
+>
+> `AI.md` also has uncommitted log entries, including some from before this work.
+>
+> Want me to commit all of this, including `AI.md`, push `fix/team-name-comparison` to GitHub and open a pull request into `develop`, so that the fix becomes part of PR #5 once merged?
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "903c844f", "model": "claude-opus-5-6", "tools": {"Bash": 12, "ToolSearch": 1, "Read": 8, "Write": 1, "ExitPlanMode": 1, "Edit": 18}, "files": ["~/.claude/plans/floating-riding-spindle-of-903c844f-d954-43c1-83c0-9e1abe722e6f.md", "src/test/java/org/worldcup/scoreboard/steps/ScoreboardSteps.java", "src/test/resources/features/start-new-match.feature", "src/main/java/org/worldcup/scoreboard/Scoreboard.java", "README.md", "docs/prd/start-new-match.md"], "plans": [["Recognise the same team name in any spelling variant", "docs/ai/plans/2026-12-25-163359-recognise-the-same-team-name-in-any-spelling-variant.md"]], "docs": ["docs/prd/performance-test.md", "CLAUDE.md"], "input": 873434, "output": 13968, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 16:43:12+01:00 · claude-opus-5-6 · plan mode
+
+Session `903c844f` · Claude Code 2.1.352 · branch `fix/team-name-comparison` · 9s · completed
+
+**Prompt**
+
+> Is ScoreboardBenchmark mandatory to run by the Claude hook?
+
+- **Documents used:** `CLAUDE.md`
+- **Tools:** Bash ×1, Read ×1
+- **Tokens:** 101,951 input (68,152 cache read, 33,795 cache write) · 982 output
+- **Context:** 55,441 / 1,000,000 (6%)
+
+<details><summary>Claude's reply</summary>
+
+> No, no Claude hook runs `ScoreboardBenchmark` or requires it to be run.
+>
+> - **What the hook runs:** when I finish after a change to `src` or `pom.xml`, `verify_on_stop.py` runs `mvn -B verify`. That runs the Cucumber and JUnit tests and the format check. The other hooks don't mention the benchmark either.
+> - **What still applies to the benchmark:** it's in `src/test/java`, so `mvn verify` compiles it and checks its formatting. If it stopped compiling or was badly formatted, the hook would fail, but its timings are never measured or checked.
+> - **How it runs:** only by hand, with `mvn test-compile exec:exec`, which takes about three minutes. `pom.xml` doesn't tie that command to the normal build.
+>
+> I ran it for this fix because the approved plan included it: comparing team names now does more work on every match start. That's how I spotted the slowdown in my first version, which the tests wouldn't have caught.
+>
+> I'd keep it manual. It would take up most of the hook's four-minute Maven limit, and timings vary between runs, so it makes a poor pass/fail check. It's worth running when a change affects starting a match or the summary.
+>
+> The team name fix is still uncommitted on `fix/team-name-comparison`. There is nothing new to plan here, so I left the plan file as it was.
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "903c844f", "model": "claude-opus-5-6", "tools": {"Bash": 1, "Read": 1}, "files": [], "plans": [], "docs": ["CLAUDE.md"], "input": 101951, "output": 982, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 16:43:32+01:00 · claude-opus-5-6 · plan mode
+
+Session `903c844f` · Claude Code 2.1.352 · branch `fix/team-name-comparison` · 43s · completed
+
+**Prompt**
+
+> /ai-summary
+
+- **Plan approved:** [Update the AI usage summary in AI.md](docs/ai/plans/2026-12-25-164407-update-the-ai-usage-summary-in-ai-md.md)
+- **Documents used:** `CLAUDE.md`
+- **Files changed:** `~/.claude/plans/floating-riding-spindle-of-903c844f-d954-43c1-83c0-9e1abe722e6f.md`
+- **Tools:** Bash ×6, Read ×3, Write ×1, ToolSearch ×1, ExitPlanMode ×1
+- **Tokens:** 942,347 input (835,269 cache read, 107,060 cache write) · 4,165 output
+- **Context:** 162,709 / 1,000,000 (16%)
+
+<details><summary>Claude's reply</summary>
+
+> I've replaced the summary in `AI.md`. A comparison with the previous version shows that nothing else in the file changed. It now also covers the garbage collector investigation, the code review and the team name fix:
+>
+> > Claude Code with the Claude Opus 5.6 model is the only AI tool recorded in this log. It set up the project (Maven, Cucumber, `CLAUDE.md`, git, and hooks that keep this log, enforce scenario-first development, format Java code and run `mvn verify`), wrote the planning documents and `README.md`, and built the first operation, "Start a new match", with its tests and benchmarks; the other operations are planned but not built. The user set the ATDD/BDD approach, the stack and the formatter, approved a plan before most changes, and made the main product decisions, often by accepting Claude's recommendation: teams identify a match, a score update sends both totals and may lower them, the library is thread-safe, and the additional operation finds a team's live match. They also limited the first scenario to a failing test before allowing the code, required support for thousands of live matches with benchmarks up to a million, and asked why the largest summary was so slow and whether other garbage collectors behave the same; Claude's measurements pointed to memory layout after garbage collection rather than the algorithm, so the code was left unchanged. A code review that the user started with Claude Code found two faults in how team names were compared and cleaned, and the user had both fixed. Claude reported that each new scenario for these fixes failed first, that all Cucumber and JUnit tests and the format check then passed, and that one earlier JUnit test would not notice a missing lock; the log does not record a manual code review or test run by the user. Several things changed along the way: matches moved from a list to a map by team name and then to a map with a sorted set, after measurements contradicted Claude's first recommendation, and a benchmark showed that the first version of the name fix slowed down starting a match, so Claude reduced the repeated work, although starts remain slower than before the fix. Sorting by total score is already in the code but not tested yet, because scores cannot be updated.
+>
+> - **Your own checks:** if you reviewed the code or ran the tests yourself, tell me and I'll correct the sentence that says the log doesn't record it.
+> - **Run it again later:** only the first operation is built, so run `/ai-summary` again when the others are done.
+>
+> The new summary is uncommitted, along with the team name fix on `fix/team-name-comparison`.
+>
+> Is this summary accurate, and did you use any other AI tools that should be added?
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "903c844f", "model": "claude-opus-5-6", "tools": {"Bash": 6, "Read": 3, "Write": 1, "ToolSearch": 1, "ExitPlanMode": 1}, "files": ["~/.claude/plans/floating-riding-spindle-of-903c844f-d954-43c1-83c0-9e1abe722e6f.md"], "plans": [["Update the AI usage summary in AI.md", "docs/ai/plans/2026-12-25-164407-update-the-ai-usage-summary-in-ai-md.md"]], "docs": ["CLAUDE.md"], "input": 942347, "output": 4165, "agent_input": 0, "agent_output": 0} -->
 
