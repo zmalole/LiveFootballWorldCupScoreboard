@@ -7,11 +7,11 @@ Claude Code with the Claude Opus 5.6 model is the only AI tool recorded in this 
 <!-- ai-summary:end -->
 
 <!-- ai-figures:start -->
-- **Prompts:** 30 in 12 sessions, 2026-12-25
-- **Models:** claude-opus-5-6 ×30
-- **Tools:** Bash ×123, Write ×56, Read ×37, ExitPlanMode ×24, ToolSearch ×19, Edit ×18, AskUserQuestion ×12, Agent ×3
-- **Tokens:** 12,243,034 input · 197,124 output (plus subagents: 878,758 input · 27,114 output)
-- **Project files changed:** 24
+- **Prompts:** 37 in 13 sessions, 2026-12-25
+- **Models:** claude-opus-5-6 ×37
+- **Tools:** Bash ×148, Write ×59, Read ×39, ExitPlanMode ×26, ToolSearch ×21, Edit ×18, AskUserQuestion ×12, Agent ×3
+- **Tokens:** 14,690,839 input · 224,989 output (plus subagents: 878,758 input · 27,114 output)
+- **Project files changed:** 25
 
 ### Artifacts
 
@@ -38,10 +38,13 @@ Claude Code with the Claude Opus 5.6 model is the only AI tool recorded in this 
 - Plan: [Benchmarks for 100 to 1,000,000 live matches](docs/ai/plans/2026-12-25-130522-benchmarks-for-100-to-1-000-000-live-matches.md)
 - Plan: [A data model that is fast for both starting matches and reading the summary](docs/ai/plans/2026-12-25-131451-a-data-model-that-is-fast-for-both-starting-matches-and-read.md)
 - Plan: [Refactor to option 4: map by team plus a sorted set](docs/ai/plans/2026-12-25-132824-refactor-to-option-4-map-by-team-plus-a-sorted-set.md)
+- Plan: [Describe the benchmark in docs/prd/performance-test.md](docs/ai/plans/2026-12-25-153350-describe-the-benchmark-in-docs-prd-performance-test-md.md)
+- Plan: [Test the summary with ZGC, Shenandoah and Epsilon](docs/ai/plans/2026-12-25-155945-test-the-summary-with-zgc-shenandoah-and-epsilon.md)
 - Document: `docs/prd/ODDS and Data - JAVA Coding Task.pdf`
 - Document: `CLAUDE.md`
 - Document: `docs/prd/start-new-match.md`
 - Document: `README.md`
+- Document: `docs/prd/performance-test.md`
 <!-- ai-figures:end -->
 
 ## Prompt history
@@ -1215,4 +1218,263 @@ Session `78ad56e4` · Claude Code 2.1.352 · branch `develop` · 22s · complete
 </details>
 
 <!-- ai-log {"date": "2026-12-25", "session": "78ad56e4", "model": "claude-opus-5-6", "tools": {"Bash": 6, "Read": 1}, "files": [], "plans": [], "docs": ["CLAUDE.md"], "input": 621539, "output": 2564, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 13:35:31+01:00 · claude-opus-5-6 · auto mode
+
+Session `78ad56e4` · Claude Code 2.1.352 · branch `develop` · 29s · completed
+
+**Prompt**
+
+> Create a feature branch, commit changes, raise a PR to develop
+
+- **Documents used:** `CLAUDE.md`
+- **Tools:** Bash ×2
+- **Tokens:** 561,347 input (552,412 cache read, 8,927 cache write) · 2,265 output
+- **Context:** 191,218 / 1,000,000 (19%)
+
+<details><summary>Claude's reply</summary>
+
+> The pull request to `develop` is open: https://github.com/zmalole/LiveFootballWorldCupScoreboard/pull/3
+>
+> The branch is `feature/start-new-match`, with three commits:
+>
+> 1. **`5f1fe77` "Ignore IntelliJ IDEA project files"**: only `.gitignore`.
+> 2. **`d78d287` "Add starting a new match"**: the code, tests, benchmarks, `pom.xml`, README and PRD notes.
+> 3. **`3f49b49` "Log AI use for starting a new match"**: `AI.md` and the saved plans.
+>
+> Just before committing, a clean `mvn verify` passed on JDK 25 with all 31 tests and the format check. The repository has no CI, so nothing re-runs the tests on the pull request.
+>
+> - **For reviewers:** the description lists the known limits, such as the untested sorting by total score. It also says that users of the library now need Java 25.
+> - **Merge check:** GitHub hadn't finished checking for conflicts when I looked. I don't expect any, because the branch starts from the latest `develop`.
+> - **AI log:** the logging hook will add this prompt to `AI.md` when I finish, so expect a small uncommitted change. You can commit it with the next piece of work.
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "78ad56e4", "model": "claude-opus-5-6", "tools": {"Bash": 2}, "files": [], "plans": [], "docs": ["CLAUDE.md"], "input": 561347, "output": 2265, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 15:32:28+01:00 · claude-opus-5-6 · plan mode
+
+Session `a24721b5` · Claude Code 2.1.352 · branch `feature/start-new-match` · 1m 35s · completed
+
+**Prompt**
+
+> Create a new docs/prd/performance-test.md and describe benchmark test (that is already in place). I will re-run the performance evaluation at the end of assigment implementation
+
+- **Plan approved:** [Describe the benchmark in docs/prd/performance-test.md](docs/ai/plans/2026-12-25-153350-describe-the-benchmark-in-docs-prd-performance-test-md.md)
+- **Documents used:** `CLAUDE.md`
+- **Files changed:** `~/.claude/plans/create-a-new-docs-prd-performa-proud-parrot-of-a24721b5-5496-425b-8c3c-d701cdbc4206.md`, `docs/prd/performance-test.md`
+- **Tools:** Bash ×5, Write ×2, ToolSearch ×1, ExitPlanMode ×1
+- **Tokens:** 363,881 input (310,506 cache read, 53,361 cache write) · 5,037 output
+- **Context:** 72,076 / 1,000,000 (7%)
+
+<details><summary>Claude's reply</summary>
+
+> I created `docs/prd/performance-test.md`. It describes what the existing benchmark measures, its settings, how to run it and what it doesn't cover.
+>
+> - **Baseline:** I copied the current times from the README, so you can still compare against them after the README table is updated. I didn't run the benchmark again. The error margins of that run weren't recorded, so small differences in the final run will be hard to judge.
+> - **Final run:** the document ends with a checklist and an empty results table. The benchmark currently covers only starting matches and reading the summary, so the checklist includes adding benchmarks for updating a score, finishing a match and finding a team's match.
+> - **Worth watching:** at 1,000,000 matches the summary takes 76 ms, about 100 times longer than at 100,000. The cause isn't known, and the document says so.
+>
+> I didn't change any code or the README, so I didn't run Maven. Nothing is committed.
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "a24721b5", "model": "claude-opus-5-6", "tools": {"Bash": 5, "Write": 2, "ToolSearch": 1, "ExitPlanMode": 1}, "files": ["~/.claude/plans/create-a-new-docs-prd-performa-proud-parrot-of-a24721b5-5496-425b-8c3c-d701cdbc4206.md", "docs/prd/performance-test.md"], "plans": [["Describe the benchmark in docs/prd/performance-test.md", "docs/ai/plans/2026-12-25-153350-describe-the-benchmark-in-docs-prd-performance-test-md.md"]], "docs": ["CLAUDE.md"], "input": 363881, "output": 5037, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 15:36:50+01:00 · claude-opus-5-6 · auto mode
+
+Session `a24721b5` · Claude Code 2.1.352 · branch `feature/start-new-match` · 17m 13s · completed
+
+**Prompt**
+
+> Explore why at 1,000,000 matches the summary takes 76 ms, about 100 times longer than at 100,000
+
+- **Documents used:** `CLAUDE.md`
+- **Tools:** Bash ×4
+- **Tokens:** 271,781 input (227,948 cache read, 43,823 cache write) · 8,119 output
+- **Context:** 66,152 / 1,000,000 (7%)
+
+<details><summary>Claude's reply</summary>
+
+> **The jump comes from how the benchmark interacts with garbage collection, not from the scoreboard's algorithm.** The summary still does the same work per match at 1,000,000. The two sizes are just measured in different memory states.
+>
+> ## What happens
+> Reading the summary walks the `TreeSet` node by node, so its speed depends on how closely the nodes sit in memory. Starting a match allocates about 480 bytes, much of it temporary, so neighbouring nodes begin about 500 bytes apart. A G1 *young* collection then copies the live objects closer together, about 120 bytes apart.
+>
+> - **At 100,000:** the benchmark creates enough garbage to trigger these collections, usually during warm-up. In the GC log, the time falls from 6.4 ms to about 0.7 ms after them.
+> - **At 1,000,000:** only one collection runs, early on, probably while the scoreboard is still being filled. None runs during measurement, so the slow layout stays.
+>
+> ## Same memory state, same scaling
+>
+> | State before measuring | 100,000 | 1,000,000 | Ratio |
+> |---|---:|---:|---:|
+> | No collection after filling | 6.4 ms | 76 ms | 12× |
+> | After young collections | 0.76 ms | 14.6 ms | 19× |
+> | Original benchmark (mixed) | 0.71 ms | 74 ms | 104× |
+>
+> So about 8× of the 100× comes from comparing a compacted scoreboard with an uncompacted one. The rest is 10× more matches, plus some extra cost per match.
+>
+> ## Other findings
+> - **CPU cache:** time per match also rises once the data outgrows the cache. Without a collection, walking the tree takes about 14 ns per match at 30,000 and 49 ns at 100,000. That fits the M1's 12 MB L2 cache, but I didn't measure cache misses directly.
+> - **The result array isn't the main cause:** copying an array of 1,000,000 matches took 1.5–6.6 ms, with a lot of noise.
+> - **A full collection helps less:** after `System.gc()`, the summary still takes about 54 ms.
+>
+> ## What this means
+> - **The code:** I wouldn't change `Scoreboard`. Thousands of live matches take well under 1 ms in every state I measured.
+> - **Real use:** 76 ms is realistic for a freshly filled scoreboard. A long-running application would probably be closer to 15 ms once collections have run.
+> - **The final run:** keep `getSummary` as it is for comparison, and add a variant that forces young collections after filling. Otherwise a small change in allocation could move the 1,000,000 result about 5× either way.
+>
+> I ran all this in a scratch copy, so nothing in the project changed. `performance-test.md` still says the cause is not known.
+>
+> Want me to add this explanation and the extra checklist item to `docs/prd/performance-test.md`?
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "a24721b5", "model": "claude-opus-5-6", "tools": {"Bash": 4}, "files": [], "plans": [], "docs": ["CLAUDE.md"], "input": 271781, "output": 8119, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 15:58:48+01:00 · claude-opus-5-6 · plan mode
+
+Session `a24721b5` · Claude Code 2.1.352 · branch `feature/start-new-match` · 3m 1s · completed
+
+**Prompt**
+
+> Have you tried testing with other garbage collectors: ZGC, Shenandoah, Epsilon?
+
+- **Plan approved:** [Test the summary with ZGC, Shenandoah and Epsilon](docs/ai/plans/2026-12-25-155945-test-the-summary-with-zgc-shenandoah-and-epsilon.md)
+- **Documents used:** `CLAUDE.md`
+- **Files changed:** `~/.claude/plans/create-a-new-docs-prd-performa-proud-parrot-of-a24721b5-5496-425b-8c3c-d701cdbc4206.md`
+- **Tools:** Bash ×9, ToolSearch ×1, Read ×1, Write ×1, ExitPlanMode ×1
+- **Tokens:** 629,248 input (586,422 cache read, 42,802 cache write) · 6,399 output
+- **Context:** 63,920 / 1,000,000 (6%)
+
+<details><summary>Claude's reply</summary>
+
+> The benchmarks are running in the background, one at a time, in the scratch copy. They should take about 25 minutes. Please keep the laptop on power and mostly idle until then, because other heavy work would distort the times.
+>
+> I'll compare the collectors when the run finishes.
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "a24721b5", "model": "claude-opus-5-6", "tools": {"Bash": 9, "ToolSearch": 1, "Read": 1, "Write": 1, "ExitPlanMode": 1}, "files": ["~/.claude/plans/create-a-new-docs-prd-performa-proud-parrot-of-a24721b5-5496-425b-8c3c-d701cdbc4206.md"], "plans": [["Test the summary with ZGC, Shenandoah and Epsilon", "docs/ai/plans/2026-12-25-155945-test-the-summary-with-zgc-shenandoah-and-epsilon.md"]], "docs": ["CLAUDE.md"], "input": 629248, "output": 6399, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 16:17:50+01:00 · claude-opus-5-6 · auto mode
+
+Session `a24721b5` · Claude Code 2.1.352 · branch `feature/start-new-match` · source: task notification · 21s · completed
+
+**Prompt**
+
+> <task-notification>
+> <task-id>bdym16bv3</task-id>
+> <tool-use-id>toolu_01Q57utYSbrovboywpzyNB1h</tool-use-id>
+> <output-file>/private/tmp/claude-501/-Users-omalyi-IdeaProjects-LiveFootballWorldCupScoreboard/a24721b5-5496-425b-8c3c-d701cdbc4206/tasks/bdym16bv3.output</output-file>
+> <status>completed</status>
+> <summary>Background command "Run all garbage collector benchmarks one after another" completed (exit code 0)</summary>
+> </task-notification>
+
+- **Documents used:** `CLAUDE.md`
+- **Tools:** Bash ×2
+- **Tokens:** 139,485 input (128,222 cache read, 11,257 cache write) · 2,366 output
+- **Context:** 76,665 / 1,000,000 (8%)
+
+<details><summary>Claude's reply</summary>
+
+> I've now tested all three, and **the explanation holds: the 100× jump depends on whether the garbage collector has moved the scoreboard's tree nodes closer together.** With Epsilon, which never collects, the jump is only 11×.
+>
+> ## Original benchmark, unchanged
+>
+> | Collector | 100,000 | 1,000,000 | Ratio | Collections during the run |
+> |---|---:|---:|---:|---|
+> | G1 (default) | 0.77 ms | 75 ms | 97× | 100,000: 3 per JVM run; 1,000,000: only 1, very early |
+> | Epsilon | 6.7 ms | 76 ms | 11× | none |
+> | Shenandoah | 6.7 ms | 82 ms | 12× | none until the last moments |
+> | Shenandoah, generational | 6.7 ms | 83 ms | 12× | none until the last moments |
+> | ZGC | 2.4 ms (± 3.1) | 24 ms | about 10× | several |
+>
+> So G1's 100,000 result is the unusual one, not the 1,000,000 result. G1 reproduced the earlier numbers, so the comparison is valid.
+>
+> ## What each collector does
+> - **G1:** its young collections pack the tree best. After them, the summary takes 0.76 ms at 100,000 and about 15 ms at 1,000,000.
+> - **Shenandoah:** collections help much less. Even after a forced one, 1,000,000 matches take about 67 ms.
+> - **ZGC:** fastest at 1,000,000 in the original benchmark. At 100,000 the average is unreliable because the time fell during the run, ending at 1.2–1.6 ms.
+> - **Epsilon:** useful only as a test here. It never frees memory, so a long-running application would eventually crash.
+>
+> Starting 1,000,000 matches took 346 ms with ZGC, about 390 ms with both Shenandoah modes and 411 ± 36 ms with G1. ZGC's faster summary therefore didn't cost slower starts.
+>
+> ## Correction and open question
+> - **Correction:** I said a long-running application would probably be closer to 15 ms. That applies to G1, not to every collector.
+> - **ZGC isn't fully explained:** walking the tree alone still took 67–75 ms, yet the full summary took 24 ms. ZGC lets the reading thread move objects as it reaches them, so repeated summaries may put the nodes in reading order. I haven't tested that.
+>
+> ## What this means
+> I still wouldn't change `Scoreboard`. The application that uses the library chooses the collector, and even the slowest result at 100,000 matches was about 7 ms. For the final benchmark run, record the collector and set it explicitly (`-XX:+UseG1GC`), so the results stay comparable.
+>
+> The benchmarks changed no code or docs. A copy of this plan did appear in `docs/ai/plans/`; I didn't write it there directly.
+>
+> Want me to update `docs/prd/performance-test.md` with the cause, this table and the collector setting for the final run?
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "a24721b5", "model": "claude-opus-5-6", "tools": {"Bash": 2}, "files": [], "plans": [], "docs": ["CLAUDE.md"], "input": 139485, "output": 2366, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 16:21:02+01:00 · claude-opus-5-6 · auto mode
+
+Session `a24721b5` · Claude Code 2.1.352 · branch `feature/start-new-match` · 25s · completed
+
+**Prompt**
+
+> Update the docs/prd/performance-test.md with findings and explanations
+
+- **Documents used:** `docs/prd/performance-test.md`, `CLAUDE.md`
+- **Tools:** Bash ×2, Read ×1
+- **Tokens:** 317,174 input (310,890 cache read, 6,274 cache write) · 2,955 output
+- **Context:** 81,896 / 1,000,000 (8%)
+
+<details><summary>Claude's reply</summary>
+
+> I've updated `docs/prd/performance-test.md` with the cause of the jump and the garbage collector results. Only that file changed, and nothing is committed.
+>
+> - **Baseline:** "The cause is not known" is replaced with a short answer and a link to the explanation. The baseline times are unchanged, and the settings table now says the collector was G1 by default.
+> - **New section, "Why the summary jumps at 1,000,000 matches":**
+>   - how the collector moves the tree nodes closer together, and why that only helps at 100,000
+>   - G1 times in the same memory state, where the ratio is 12–20× instead of 97×
+>   - results for G1, Epsilon, both Shenandoah modes and ZGC, with error margins
+>   - why `Scoreboard` doesn't need to change
+>   - what isn't proven: the CPU cache effect and the reason ZGC is faster
+> - **Final run checklist, two new items:**
+>   - set G1 explicitly, to match the baseline
+>   - add a separate summary benchmark that forces young collections after filling; without it, a small change in memory use could look like a 5× speed-up
+>
+> The document also says that the extra measurements came from temporary benchmarks that aren't in the repository, so they can't be re-run from the project alone.
+>
+> The README's "Performance" section still shows 76 ms with no explanation. I left it alone because the final run will replace that table.
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "a24721b5", "model": "claude-opus-5-6", "tools": {"Read": 1, "Bash": 2}, "files": [], "plans": [], "docs": ["docs/prd/performance-test.md", "CLAUDE.md"], "input": 317174, "output": 2955, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 16:22:22+01:00 · claude-opus-5-6 · auto mode
+
+Session `a24721b5` · Claude Code 2.1.352 · branch `feature/start-new-match` · 7s · completed
+
+**Prompt**
+
+> Update the README.md too
+
+- **Documents used:** `CLAUDE.md`
+- **Tools:** Bash ×1
+- **Tokens:** 164,889 input (163,797 cache read, 1,086 cache write) · 724 output
+- **Context:** 83,208 / 1,000,000 (8%)
+
+<details><summary>Claude's reply</summary>
+
+> I've updated the "Performance" section in `README.md`:
+>
+> - **Test setup:** the line above the table now says the times were measured with the default G1 garbage collector.
+> - **The jump at 1,000,000 matches:** a new note says that most of it comes from the garbage collector, not the algorithm. In the same memory state, the summary takes 12 to 20 times longer for 10 times the matches, not 100.
+> - **Details:** the note links to `docs/prd/performance-test.md` for the full explanation and the other collectors.
+>
+> The times in the table are unchanged. Nothing is committed. `docs/prd/performance-test.md` is still untracked, so commit it together with the README or the new link will be broken.
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "a24721b5", "model": "claude-opus-5-6", "tools": {"Bash": 1}, "files": [], "plans": [], "docs": ["CLAUDE.md"], "input": 164889, "output": 724, "agent_input": 0, "agent_output": 0} -->
 
