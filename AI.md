@@ -7,10 +7,10 @@ Claude Code with the Claude Opus 5.6 model is the only AI tool recorded in this 
 <!-- ai-summary:end -->
 
 <!-- ai-figures:start -->
-- **Prompts:** 59 in 19 sessions, 2026-12-25
-- **Models:** claude-opus-5-6 ×55
-- **Tools:** Bash ×213, Write ×79, Read ×73, Edit ×60, ExitPlanMode ×34, ToolSearch ×27, AskUserQuestion ×14, Agent ×3
-- **Tokens:** 21,996,775 input · 299,617 output (plus subagents: 878,758 input · 27,114 output)
+- **Prompts:** 61 in 20 sessions, 2026-12-25
+- **Models:** claude-opus-5-6 ×57
+- **Tools:** Bash ×224, Write ×79, Read ×74, Edit ×60, ExitPlanMode ×34, ToolSearch ×27, AskUserQuestion ×14, Agent ×3
+- **Tokens:** 22,502,608 input · 305,296 output (plus subagents: 878,758 input · 27,114 output)
 - **Project files changed:** 35
 
 ### Artifacts
@@ -2170,4 +2170,67 @@ Session `2b3f4809` · Claude Code 2.1.352 · branch `feature/update-score` · 1s
 </details>
 
 <!-- ai-log {"date": "2026-12-25", "session": "2b3f4809", "model": "claude-opus-5-6", "tools": {}, "files": [], "plans": [], "docs": ["CLAUDE.md"], "input": 24287, "output": 27, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 18:06:43+01:00 · claude-opus-5-6 · auto mode
+
+Session `2ddee63f` · Claude Code 2.1.352 · branch `feature/update-score` · 39s · completed
+
+**Prompt**
+
+> Commit and push changes in the feature branch feature/update-source, open the PR
+
+- **Documents used:** `CLAUDE.md`
+- **Tools:** Bash ×6
+- **Tokens:** 247,039 input (193,959 cache read, 53,072 cache write) · 3,074 output
+- **Context:** 72,011 / 1,000,000 (7%)
+
+<details><summary>Claude's reply</summary>
+
+> The changes are committed and pushed to `feature/update-score`, and the pull request into `develop` is open: https://github.com/zmalole/LiveFootballWorldCupScoreboard/pull/7
+>
+> You wrote `feature/update-source`, but I used the existing branch `feature/update-score`. I chose `develop` as the target because your earlier feature PRs went there.
+>
+> It has two commits:
+>
+> 1. **`1970a51` "Add updating the score and extract a Scoreboard interface"**: the code, tests, `README.md`, `CLAUDE.md` and PRD docs.
+> 2. **`a2d129c` "Log AI use for updating the score and update the summary"**: `AI.md` and six saved plans.
+>
+> - **Tests:** just before committing, `mvn clean verify` passed on JDK 25 with all 66 tests and the format check.
+> - **Breaking change:** callers now need `new InMemoryScoreboard()` and must import `Match` from the `model` package. The PR description says so.
+> - **Known limits:** the PR also lists the three open team name gaps and says that `updateScore` has no benchmark yet.
+> - **Merge check:** GitHub hadn't finished checking for conflicts when I looked. I don't expect any, because `develop` has no commits that this branch lacks.
+> - **AI log:** the logging hook will add this prompt to `AI.md` when I finish, so expect a small uncommitted change there.
+>
+> You haven't confirmed the AI summary yet, and it is now in the PR. If you used other AI tools or did your own review or test runs, tell me and I'll correct it.
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "2ddee63f", "model": "claude-opus-5-6", "tools": {"Bash": 6}, "files": [], "plans": [], "docs": ["CLAUDE.md"], "input": 247039, "output": 3074, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 18:09:15+01:00 · claude-opus-5-6 · auto mode
+
+Session `bdd05391` · Claude Code 2.1.352 · branch `feature/update-score` · 33s · completed
+
+**Prompt**
+
+> Raise a develop -> main PR, generate a description based on the changes
+
+- **Documents used:** `CLAUDE.md`
+- **Tools:** Bash ×5, Read ×1
+- **Tokens:** 258,794 input (213,909 cache read, 44,875 cache write) · 2,605 output
+- **Context:** 66,206 / 1,000,000 (7%)
+
+<details><summary>Claude's reply</summary>
+
+> I opened the `develop` → `main` PR: [#8 Add updating the score and a Scoreboard interface](https://github.com/zmalole/LiveFootballWorldCupScoreboard/pull/8)
+>
+> - **Scope:** it contains only the work from #7. The team name fix (#6) already reached `main` through #5.
+> - **Description:** it covers `updateScore`, the new `Scoreboard` interface and package structure, the two breaking changes for callers, testing and known limits.
+> - **Checks:** `mvn clean verify` passes on a clean copy of `develop` with JDK 25 (66 tests plus the format check). There are no merge conflicts with `main`.
+>
+> **Not in the PR:** your uncommitted `AI.md` changes on `feature/update-score` (40 lines added, 4 removed). If they belong in this release, commit them and merge them into `develop`, and the PR will pick them up.
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "bdd05391", "model": "claude-opus-5-6", "tools": {"Bash": 5, "Read": 1}, "files": [], "plans": [], "docs": ["CLAUDE.md"], "input": 258794, "output": 2605, "agent_input": 0, "agent_output": 0} -->
 
