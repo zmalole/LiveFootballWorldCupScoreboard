@@ -2,7 +2,7 @@
 
 ## Current work
 
-Building feature 'Start a new match'. Read `docs/prd/ODDS and Data - JAVA Coding Task.pdf` before planning or changing related code. Progress: `docs/prd/start-new-match.md`
+Building feature 'Update the score'. Read `docs/prd/ODDS and Data - JAVA Coding Task.pdf` before planning or changing related code. Progress: `docs/prd/update-score.md`
 
 ## Stack
 
