@@ -2,7 +2,7 @@
 
 A plain Java library that keeps the scores of World Cup matches in progress. It has no UI, REST API or database.
 
-**Status:** the operations are planned but not implemented yet. This document describes the intended behaviour.
+**Status:** starting a match works. The other operations are planned but not implemented yet, and the summary does not promise an order so far. This document describes the intended behaviour.
 
 ## Operations
 
@@ -22,11 +22,12 @@ The requirements leave some questions open. We assume that:
 
 - A team can be in only one live match at a time, whether home or away.
 - Home and away order matters: "Canada - Mexico" does not identify "Mexico - Canada".
-- Team names must not be missing or blank. Outer spaces are removed and comparison ignores case.
+- Team names must not be missing or blank. Outer spaces, including non-breaking ones, are removed. Comparison ignores case and whether an accented letter is stored as one character or two, but not the accent itself: "Turkiye" is not "Türkiye".
 - Team names are not checked against a list of World Cup teams, because the list changes with every tournament.
 - Scores cannot be negative. There is no upper limit, because any limit would be arbitrary.
 - Only matches in progress matter, so finished matches are not kept.
 - Live data for simultaneous matches can arrive in parallel, so the library must be thread-safe.
+- Thousands of matches can be live at once. A World Cup has far fewer, but the library should not slow down if it is used more widely.
 
 ## Decisions and trade-offs
 
@@ -37,11 +38,12 @@ The requirements leave some questions open. We assume that:
 | A score can go down | A goal can be disallowed after a VAR review | Updates that arrive in the wrong order cannot be detected |
 | Finished matches are removed | Keeping them would need a rule for how long to store them | A caller that needs the final score must read it before finishing the match |
 | Invalid input and conflicts with the current state throw exceptions, and the rejected call changes nothing | Ignoring a mistake, such as a misspelled team name, would hide it | Callers must handle the exceptions, for example when they finish a match twice |
-| A start counter decides which match is more recent, not a clock | Two matches can start in the same clock tick, and a clock can be set back | The scoreboard does not know the time a match started |
-| The summary is sorted on each call | Few matches are live at once, so a permanently sorted structure is not worth the complexity | The sorting is repeated even if nothing changed |
+| Matches are stored in a map by team name, with one entry for each of the two teams, and in a sorted set | The map finds any match directly, and the set keeps the summary order | Every change must update both, and they use more memory than a list |
+| The order in which matches were added decides which is more recent, not a clock | Each match gets the next number from a counter. Two matches can start in the same clock tick, and a clock can be set back | The scoreboard does not know the time a match started |
+| Matches are always kept in summary order, not sorted on each call | In our measurements this made a sorted summary about 2 to 6 times faster than sorting a copied list | Starting a match takes up to about twice as long, and a score update must move the match to its new place |
 | The summary is an unmodifiable snapshot | Later changes to the scoreboard cannot affect a summary already returned | Callers must ask again to see new scores |
 | The library returns data, not formatted text | Callers decide how to display it | Callers must format it themselves |
-| A simple lock protects each operation | It is easy to understand and enough for a few live matches | Operations wait for each other, including those that only read |
+| A simple lock protects each operation | It is easy to understand, and keeps the map and the sorted set consistent | Operations wait for each other. A summary holds the lock while it copies all matches, which is noticeable from about 100,000 |
 
 ## Additional operation: find a team's live match
 
@@ -68,6 +70,29 @@ mvn verify
 ```
 
 This runs the tests and checks the code format. The formatter [crashes on JDK 27](https://github.com/palantir/palantir-java-format/issues/1785), so `JAVA_HOME` must point to JDK 25.
+
+## Performance
+
+[ScoreboardBenchmark](src/test/java/org/worldcup/scoreboard/ScoreboardBenchmark.java) measures the operations that exist so far. The run takes about three minutes and is not part of `mvn verify`:
+
+```shell
+mvn test-compile exec:exec
+```
+
+Average times on an Apple M1 Pro with JDK 25, a 4 GB heap and the default G1 garbage collector:
+
+| Live matches | Start one match | Get a summary |
+|---:|---:|---:|
+| 100 | 0.24 µs | 0.0005 ms |
+| 1,000 | 0.27 µs | 0.005 ms |
+| 10,000 | 0.32 µs | 0.055 ms |
+| 100,000 | 0.53 µs | 0.79 ms |
+| 1,000,000 | 0.59 µs | 76 ms |
+
+- The time to start one match is the time to fill an empty scoreboard to that size, divided by the number of matches. It was measured again after the comparison of team names changed. The summary times are from the earlier baseline.
+- The summary takes about 100 times longer at 1,000,000 matches than at 100,000. Most of this jump comes from the garbage collector, not the algorithm: at 100,000, G1 moves the matches closer together in memory during warm-up, which makes them faster to read. At 1,000,000 this does not happen during the run. In the same memory state, the summary takes 12 to 20 times longer for 10 times the matches. [The performance test document](docs/prd/performance-test.md) has the details and the results for other garbage collectors.
+- Other operations wait while a summary is being copied.
+- All scores are 0 - 0 in this benchmark, because scores cannot be updated yet.
 
 ## Use of AI
 

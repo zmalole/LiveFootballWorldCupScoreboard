@@ -9,3 +9,6 @@ __pycache__/
 
 # macOS Finder metadata
 .DS_Store
+
+# IntelliJ IDEA project files
+.idea/
