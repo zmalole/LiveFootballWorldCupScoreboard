@@ -3,15 +3,15 @@
 ## Summary
 
 <!-- ai-summary:start -->
-Claude Code with the Claude Opus 5.6 model is the only AI tool recorded in this log. It set up the project (Maven, Cucumber, `CLAUDE.md`, git, and hooks that keep this log, enforce scenario-first development, format Java code and run `mvn verify`), wrote the planning documents and `README.md`, and built the first operation, "Start a new match", with its tests and benchmarks; the other operations are planned but not built. The user set the ATDD/BDD approach, the stack and the formatter, approved a plan before most changes, and made the main product decisions, often by accepting Claude's recommendation: teams identify a match, a score update sends both totals and may lower them, the library is thread-safe, and the additional operation finds a team's live match. They also limited the first scenario to a failing test before allowing the code, required support for thousands of live matches with benchmarks up to a million, and asked why the largest summary was so slow and whether other garbage collectors behave the same; Claude's measurements pointed to memory layout after garbage collection rather than the algorithm, so the code was left unchanged. A code review that the user started with Claude Code found two faults in how team names were compared and cleaned, and the user had both fixed. Claude reported that each new scenario for these fixes failed first, that all Cucumber and JUnit tests and the format check then passed, and that one earlier JUnit test would not notice a missing lock; the log does not record a manual code review or test run by the user. Several things changed along the way: matches moved from a list to a map by team name and then to a map with a sorted set, after measurements contradicted Claude's first recommendation, and a benchmark showed that the first version of the name fix slowed down starting a match, so Claude reduced the repeated work, although starts remain slower than before the fix. Sorting by total score is already in the code but not tested yet, because scores cannot be updated.
+Claude Code with the Claude Opus 5.6 model is the only AI tool recorded in this log. It set up the project (Maven, Cucumber, `CLAUDE.md`, git, and hooks that keep this log, enforce scenario-first development, format Java code and run `mvn verify`), wrote the planning documents and `README.md`, and built "Start a new match" and "Update the score" with their tests, plus benchmarks for starting matches and reading the summary; finishing a match, the ordered summary and finding a team's match are planned but not finished. The user set the ATDD/BDD approach, the stack and the formatter, approved a plan before most changes, and made the main product decisions, often by accepting Claude's recommendation: teams identify a match, a score update sends both totals and may lower them, the library is thread-safe, and the additional operation finds a team's live match. They also limited the first scenario to a failing test before allowing the code, required support for thousands of live matches, asked for benchmarks up to a million and questioned the slowest result, which Claude's measurements traced to memory layout after garbage collection rather than the algorithm. After "Update the score" was built, the user directed its refactoring step by step: an enum for the home and away sides, separate files for the helper types and methods, nested `model` and `util` packages, and a `Scoreboard` interface implemented by `InMemoryScoreboard`. The user started three code reviews with Claude Code: the first found two faults in how team names were compared and cleaned, which the user had fixed; the second found three rarer gaps in the same code, which are still open; and the third, run before most of the refactoring, reported no important findings. Claude reported that all Cucumber and JUnit tests and the format check passed after each code change, and that some scenarios passed at once because earlier code already covered them; the log does not record a manual code review or test run by the user, and updating a score has not been benchmarked. Along the way, match storage moved from a list to a map by team name and then to a map with a sorted set, after measurements contradicted Claude's first recommendation, and the first version of the name fix was reworked because a benchmark showed that it slowed down starting a match.
 <!-- ai-summary:end -->
 
 <!-- ai-figures:start -->
-- **Prompts:** 44 in 15 sessions, 2026-12-25
-- **Models:** claude-opus-5-6 ×43
-- **Tools:** Bash ×175, Write ×61, Read ×51, Edit ×36, ExitPlanMode ×28, ToolSearch ×23, AskUserQuestion ×12, Agent ×3
-- **Tokens:** 17,231,718 input · 248,732 output (plus subagents: 878,758 input · 27,114 output)
-- **Project files changed:** 25
+- **Prompts:** 59 in 19 sessions, 2026-12-25
+- **Models:** claude-opus-5-6 ×55
+- **Tools:** Bash ×213, Write ×79, Read ×73, Edit ×60, ExitPlanMode ×34, ToolSearch ×27, AskUserQuestion ×14, Agent ×3
+- **Tokens:** 21,996,775 input · 299,617 output (plus subagents: 878,758 input · 27,114 output)
+- **Project files changed:** 35
 
 ### Artifacts
 
@@ -42,6 +42,12 @@ Claude Code with the Claude Opus 5.6 model is the only AI tool recorded in this 
 - Plan: [Test the summary with ZGC, Shenandoah and Epsilon](docs/ai/plans/2026-12-25-155945-test-the-summary-with-zgc-shenandoah-and-epsilon.md)
 - Plan: [Recognise the same team name in any spelling variant](docs/ai/plans/2026-12-25-163359-recognise-the-same-team-name-in-any-spelling-variant.md)
 - Plan: [Update the AI usage summary in AI.md](docs/ai/plans/2026-12-25-164407-update-the-ai-usage-summary-in-ai-md.md)
+- Plan: [Update the score](docs/ai/plans/2026-12-25-165533-update-the-score.md)
+- Plan: [Replace the "Home" and "Away" strings with a Side enum](docs/ai/plans/2026-12-25-172126-replace-the-home-and-away-strings-with-a-side-enum.md)
+- Plan: [Split Scoreboard's helper types and static methods into their own files](docs/ai/plans/2026-12-25-174204-split-scoreboard-s-helper-types-and-static-methods-into-thei.md)
+- Plan: [Move the model and utility classes into nested packages](docs/ai/plans/2026-12-25-175648-move-the-model-and-utility-classes-into-nested-packages.md)
+- Plan: [Extract a Scoreboard interface](docs/ai/plans/2026-12-25-180017-extract-a-scoreboard-interface.md)
+- Plan: [Bring the AI usage summary in AI.md up to date](docs/ai/plans/2026-12-25-180342-bring-the-ai-usage-summary-in-ai-md-up-to-date.md)
 - Document: `docs/prd/ODDS and Data - JAVA Coding Task.pdf`
 - Document: `CLAUDE.md`
 - Document: `docs/prd/start-new-match.md`
@@ -1710,4 +1716,458 @@ Session `903c844f` · Claude Code 2.1.352 · branch `fix/team-name-comparison` �
 </details>
 
 <!-- ai-log {"date": "2026-12-25", "session": "903c844f", "model": "claude-opus-5-6", "tools": {"Bash": 6, "Read": 3, "Write": 1, "ToolSearch": 1, "ExitPlanMode": 1}, "files": ["~/.claude/plans/floating-riding-spindle-of-903c844f-d954-43c1-83c0-9e1abe722e6f.md"], "plans": [["Update the AI usage summary in AI.md", "docs/ai/plans/2026-12-25-164407-update-the-ai-usage-summary-in-ai-md.md"]], "docs": ["CLAUDE.md"], "input": 942347, "output": 4165, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 16:44:37+01:00 · claude-opus-5-6 · auto mode
+
+Session `903c844f` · Claude Code 2.1.352 · branch `fix/team-name-comparison` · 36s · completed
+
+**Prompt**
+
+> Commit and push the fix to suggested branch. Open a PR to develop branch
+
+- **Documents used:** `CLAUDE.md`
+- **Tools:** Bash ×2
+- **Tokens:** 493,551 input (489,608 cache read, 3,935 cache write) · 2,080 output
+- **Context:** 167,042 / 1,000,000 (17%)
+
+<details><summary>Claude's reply</summary>
+
+> The fix is committed and pushed to `fix/team-name-comparison`, and the pull request into `develop` is open: https://github.com/zmalole/LiveFootballWorldCupScoreboard/pull/6
+>
+> It has two commits:
+>
+> 1. **`fae082f` "Recognise the same team name in any case or accent encoding"**: the code, tests, README and PRD docs. It also contains the non-breaking space fix.
+> 2. **`8aa9f85` "Log AI use for the team name fix and update the summary"**: `AI.md` and two saved plans.
+>
+> - **Tests:** just before committing, a clean `mvn verify` passed on JDK 25 with all 40 tests and the format check.
+> - **Known limits:** the PR description covers the slower match starts and the names that still count as different.
+> - **Merge check:** GitHub hadn't finished checking for conflicts when I looked. I don't expect any, because the branch starts from the latest `develop`.
+> - **PR #5:** once you merge PR #6 into `develop`, the fix becomes part of PR #5 into `main` automatically.
+> - **AI log:** the logging hook will add this prompt to `AI.md` when I finish, so expect a small uncommitted change there.
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "903c844f", "model": "claude-opus-5-6", "tools": {"Bash": 2}, "files": [], "plans": [], "docs": ["CLAUDE.md"], "input": 493551, "output": 2080, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 16:46:04+01:00 · plan mode
+
+Session `d9714e2f` · Claude Code 2.1.352 · branch `fix/team-name-comparison` · incomplete
+
+**Prompt**
+
+> /code-review https://github.com/zmalole/LiveFootballWorldCupScoreboard/pull/5
+
+- **Documents used:** `CLAUDE.md`
+
+<!-- ai-log {"date": "2026-12-25", "session": "d9714e2f", "model": null, "tools": {}, "files": [], "plans": [], "docs": ["CLAUDE.md"], "input": 0, "output": 0, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 16:48:02+01:00 · claude-opus-5-6 · plan mode
+
+Session `d9714e2f` · Claude Code 2.1.352 · branch `fix/team-name-comparison` · 6s · completed
+
+**Prompt**
+
+> <task-notification>
+> <task-id>a01f4ef30ebb14f58</task-id>
+> <output-file>/private/tmp/claude-501/-Users-omalyi-IdeaProjects-LiveFootballWorldCupScoreboard/a24721b5-5496-425b-8c3c-d701cdbc4206/tasks/a01f4ef30ebb14f58.output</output-file>
+> <status>completed</status>
+> <summary>Agent "/code-review https://github.com/zmalole/LiveFootb…" finished</summary>
+> <note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+> <result>```json
+> [
+>   {
+>     "file": "src/main/java/org/worldcup/scoreboard/Scoreboard.java",
+>     "line": 83,
+>     "summary": "A team can be put into two live matches when its name is a lower-cased form containing \"İ\". `key` normalises to NFC before folding case, but `\"İ\".toLowerCase(Locale.ROOT)` gives \"i\" + U+0307, which NFC cannot combine, so the dot stays in the key while \"İ\" itself folds to plain \"i\". Letters whose capital exists only in decomposed form, such as \"ǰ\", have the same problem. Fix: fold case so that both forms agree, for example drop U+0307 after \"i\" and normalise again after folding, and add a scenario with \"türki\\u0307ye\".",
+>     "failure_scenario": "startMatch(\"TÜRKİYE\", \"Spain\") stores the key \"türkiye\". startMatch(\"TÜRKİYE\".toLowerCase(Locale.ROOT), \"Brazil\") produces \"türki\\u0307ye\", which is not found, so the call succeeds and Türkiye is in two live matches instead of getting IllegalStateException. startMatch(\"TÜRKİYE\", \"türki\\u0307ye\") also lets the team play itself. README says comparison ignores case and how accented letters are stored.",
+>     "severity": "important"
+>   },
+>   {
+>     "file": "src/main/java/org/worldcup/scoreboard/Scoreboard.java",
+>     "line": 71,
+>     "summary": "A team name made only of invisible characters is accepted, and a stray one at the edge makes a known team look new. `isSpace` covers whitespace and space separators, but not format characters such as the zero-width space U+200B or the byte order mark U+FEFF. Fix: also treat characters of type `Character.FORMAT` as removable at the edges and as blank, or document that they are significant.",
+>     "failure_scenario": "startMatch(\"\\u200B\", \"Canada\") succeeds and shows a match with an invisible home team. After startMatch(\"Mexico\", \"Canada\"), startMatch(\"\\uFEFFMexico\", \"Spain\"), as read from a file with a BOM, also succeeds, so Mexico is in two live matches.",
+>     "severity": "important"
+>   },
+>   {
+>     "file": "src/main/java/org/worldcup/scoreboard/Scoreboard.java",
+>     "line": 83,
+>     "summary": "A team whose name contains \"ß\" is not recognised in capitals, so it can be in two live matches. `key` folds one character at a time, and `Character.toUpperCase('ß')` returns \"ß\", while Java's own `String.toUpperCase` writes \"SS\". Only a saved plan mentions this exception; `README.md` says that comparison ignores case. Fix: fold with full upper-casing, for example `toUpperCase(Locale.ROOT)` before the per-character step, or document the exception in the README.",
+>     "failure_scenario": "startMatch(\"Weißrussland\", \"Spain\"), the German name of Belarus, is followed by startMatch(\"Weißrussland\".toUpperCase(Locale.ROOT), \"Brazil\"). The keys \"weißrussland\" and \"weissrussland\" differ, so the second start succeeds instead of throwing IllegalStateException.",
+>     "severity": "important"
+>   }
+> ]
+> ```</result>
+> <usage><subagent_tokens>138051</subagent_tokens><tool_uses>19</tool_uses><duration_ms>117539</duration_ms></usage>
+> </task-notification>
+
+- **Documents used:** `CLAUDE.md`
+- **Tokens:** 25,079 input (21,030 cache read, 4,047 cache write) · 636 output
+- **Context:** 25,715 / 1,000,000 (3%)
+
+<details><summary>Claude's reply</summary>
+
+> The review of PR #5 found three gaps in the team name comparison. All three have the same effect: a team can end up in two live matches. I haven't reproduced them myself or changed any code.
+>
+> | # | Where | Problem | Example that gets through |
+> |---|---|---|---|
+> | 1 | `Scoreboard.java:83` | A lower-cased "İ" becomes "i" plus a combining dot, and the key keeps that dot. | "TÜRKİYE" and its `toLowerCase(Locale.ROOT)` form |
+> | 2 | `Scoreboard.java:71` | Invisible format characters (zero-width space, byte order mark) aren't treated as blank or trimmed. | A home team named only `\u200B`, or `\uFEFFMexico` alongside "Mexico" |
+> | 3 | `Scoreboard.java:83` | Case folding works one character at a time, so "ß" never matches "SS". | "Weißrussland" and "WEISSRUSSLAND" |
+>
+> **My recommendation:**
+> - **Fix 1 before merging.** Türkiye is a real national team, and the README says comparison ignores case and how accented letters are stored.
+> - **Fix 2 as well.** It's a small change, and a byte order mark can easily slip in when names are read from a file. I'd strip these characters only at the edges and reject names made up entirely of them, because some are meaningful inside a word in certain scripts.
+> - **Fix 3 along with 1.** Folding the whole string with `toUpperCase(Locale.ROOT)` and then `toLowerCase(Locale.ROOT)` should handle "ß". "İ" still needs its leftover dot removed, and the result needs normalising again.
+>
+> Following the project's ATDD flow, I'd add one failing scenario at a time, then the fix, and update the README's comparison rule at the end.
+>
+> Do you want me to fix all three on `fix/team-name-comparison`, or only some of them?
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "d9714e2f", "model": "claude-opus-5-6", "tools": {}, "files": [], "plans": [], "docs": ["CLAUDE.md"], "input": 25079, "output": 636, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 16:51:28+01:00 · claude-opus-5-6 · plan mode
+
+Session `2ddee63f` · Claude Code 2.1.352 · branch `fix/team-name-comparison` · 45s · interrupted
+
+**Prompt**
+
+> Explore requirements for docs/prd/get-summary.md, see also 'docs/prd/ODDS and Data - JAVA Coding Task.pdf' as a reference. Plan an implementation
+
+- **Documents used:** `docs/prd/ODDS and Data - JAVA Coding Task.pdf`, `CLAUDE.md`
+- **Tools:** Bash ×5, Read ×1, AskUserQuestion ×1
+- **Tokens:** 172,378 input (119,683 cache read, 52,689 cache write) · 1,709 output (partial)
+- **Context:** 74,379 / 1,000,000 (7%)
+
+<!-- ai-log {"date": "2026-12-25", "session": "2ddee63f", "model": "claude-opus-5-6", "tools": {"Bash": 5, "Read": 1, "AskUserQuestion": 1}, "files": [], "plans": [], "docs": ["docs/prd/ODDS and Data - JAVA Coding Task.pdf", "CLAUDE.md"], "input": 172378, "output": 1709, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 16:53:17+01:00 · claude-opus-5-6 · plan mode
+
+Session `2ddee63f` · Claude Code 2.1.352 · branch `fix/team-name-comparison` · 9m 10s · interrupted
+
+**Prompt**
+
+> Explore requirements for docs/prd/update-score.md, see also 'docs/prd/ODDS and Data - JAVA Coding Task.pdf' as a reference. Plan an implementation
+
+- **Plan approved:** [Update the score](docs/ai/plans/2026-12-25-165533-update-the-score.md)
+- **Documents used:** `docs/prd/ODDS and Data - JAVA Coding Task.pdf`, `CLAUDE.md`
+- **Files changed:** `~/.claude/plans/explore-requirements-for-docs-mighty-knuth-of-2ddee63f-8b4b-4815-8956-c1e8d1f487d4.md`, `src/main/java/org/worldcup/scoreboard/Scoreboard.java`, `src/test/java/org/worldcup/scoreboard/steps/ScoreboardSteps.java`
+- **Tools:** Bash ×14, Edit ×10, Read ×1, Write ×1, ToolSearch ×1, ExitPlanMode ×1
+- **Tokens:** 1,004,171 input (924,002 cache read, 80,143 cache write) · 14,880 output (partial)
+- **Context:** 104,451 / 1,000,000 (10%)
+
+<!-- ai-log {"date": "2026-12-25", "session": "2ddee63f", "model": "claude-opus-5-6", "tools": {"Bash": 14, "Read": 1, "Write": 1, "ToolSearch": 1, "ExitPlanMode": 1, "Edit": 10}, "files": ["~/.claude/plans/explore-requirements-for-docs-mighty-knuth-of-2ddee63f-8b4b-4815-8956-c1e8d1f487d4.md", "src/main/java/org/worldcup/scoreboard/Scoreboard.java", "src/test/java/org/worldcup/scoreboard/steps/ScoreboardSteps.java"], "plans": [["Update the score", "docs/ai/plans/2026-12-25-165533-update-the-score.md"]], "docs": ["docs/prd/ODDS and Data - JAVA Coding Task.pdf", "CLAUDE.md"], "input": 1004171, "output": 14880, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 17:03:17+01:00 · claude-opus-5-6 · auto mode
+
+Session `2ddee63f` · Claude Code 2.1.352 · branch `feature/update-score` · 49s · completed
+
+**Prompt**
+
+> Retry last rejected command and continue with the plan implementation
+
+- **Documents used:** `CLAUDE.md`
+- **Files changed:** `src/main/java/org/worldcup/scoreboard/Scoreboard.java`
+- **Tools:** Edit ×1, Bash ×1
+- **Tokens:** 339,371 input (328,063 cache read, 11,300 cache write) · 3,327 output
+- **Context:** 118,480 / 1,000,000 (12%)
+
+<details><summary>Claude's reply</summary>
+
+> "Update the score" is done: `updateScore(homeTeam, awayTeam, homeScore, awayScore)` works and is thread-safe. A clean `mvn verify` on JDK 25 passes with all 66 tests, no undefined, pending or skipped steps, and the format check. Nothing is committed yet; the changes are on the new branch `feature/update-score`, created from the latest `develop`.
+>
+> **How it behaves**
+> - **Totals:** each call replaces both scores. They can go down, have no upper limit, and sending the same score again is accepted.
+> - **Invalid input:** a missing or blank name, or a negative score, throws `IllegalArgumentException`. This is checked first.
+> - **Match not in progress:** this throws `IllegalStateException`. It covers swapped teams, two teams playing in different matches, and the same team given twice.
+> - **After a rejection:** the scoreboard stays as it was.
+>
+> **How it's built:** all production changes are in `Scoreboard.java`. An update finds the match by team name, then moves it to its new place in the sorted set. It keeps its original start number, so an update doesn't make it "more recent".
+>
+> **Tests:** there are seven new scenarios in `update-score.feature`, added one at a time. Lowering a score, changing only the named match, and recognising other spellings passed straight away, because earlier code already covered them. I also added eight unit tests, two of them for concurrent use.
+>
+> **Docs:** I updated `README.md`, `update-score.md`, `performance-test.md` and the "Current work" line in `CLAUDE.md`.
+>
+> **Still open**
+> - **Team names:** the three gaps from the PR #5 review ("İ" in lower case, invisible characters, "ß") now affect updates too. An update using one of those spellings is rejected as "not in progress".
+> - **Benchmark:** updating a score isn't measured yet; that is planned for the final performance run. I also haven't re-measured starting a match, which now stores two more references per match.
+>
+> Want me to commit this to `feature/update-score`, push it, and open a pull request into `develop`?
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "2ddee63f", "model": "claude-opus-5-6", "tools": {"Edit": 1, "Bash": 1}, "files": ["src/main/java/org/worldcup/scoreboard/Scoreboard.java"], "plans": [], "docs": ["CLAUDE.md"], "input": 339371, "output": 3327, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 17:21:02+01:00 · claude-opus-5-6 · plan mode
+
+Session `2ddee63f` · Claude Code 2.1.352 · branch `feature/update-score` · 1m 15s · completed
+
+**Prompt**
+
+> Introduce an enum Side with HOME and AWAY values. Use them instead of "Home" and "Away" options on the Scoreboard class
+
+- **Plan approved:** [Replace the "Home" and "Away" strings with a Side enum](docs/ai/plans/2026-12-25-172126-replace-the-home-and-away-strings-with-a-side-enum.md)
+- **Documents used:** `CLAUDE.md`
+- **Files changed:** `~/.claude/plans/explore-requirements-for-docs-mighty-knuth-of-2ddee63f-8b4b-4815-8956-c1e8d1f487d4.md`, `src/main/java/org/worldcup/scoreboard/Scoreboard.java`
+- **Tools:** Read ×2, Bash ×2, Write ×2, ExitPlanMode ×1
+- **Tokens:** 622,723 input (611,098 cache read, 11,615 cache write) · 4,543 output
+- **Context:** 130,391 / 1,000,000 (13%)
+
+<details><summary>Claude's reply</summary>
+
+> `Scoreboard` now uses a `Side` enum with `HOME` and `AWAY` instead of the `"Home"` and `"Away"` strings. A clean `mvn verify` passes with all 66 tests unchanged, including the format check.
+>
+> - **The enum:** it is private and nested in `Scoreboard.java`, because nothing else uses it, so the public API stays the same.
+> - **Error messages:** the text is the same as before, for example "Home score is negative: -1". Each enum value holds the word shown in the message.
+> - **Where it's used:** `cleanName` and `requireNotNegative` now take a `Side`, and all six calls in `startMatch` and `updateScore` pass one.
+>
+> Nothing is committed yet. This change sits together with "Update the score" on `feature/update-score`.
+>
+> Want me to commit both to `feature/update-score`, push the branch, and open a pull request into `develop`?
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "2ddee63f", "model": "claude-opus-5-6", "tools": {"Read": 2, "Bash": 2, "Write": 2, "ExitPlanMode": 1}, "files": ["~/.claude/plans/explore-requirements-for-docs-mighty-knuth-of-2ddee63f-8b4b-4815-8956-c1e8d1f487d4.md", "src/main/java/org/worldcup/scoreboard/Scoreboard.java"], "plans": [["Replace the \"Home\" and \"Away\" strings with a Side enum", "docs/ai/plans/2026-12-25-172126-replace-the-home-and-away-strings-with-a-side-enum.md"]], "docs": ["CLAUDE.md"], "input": 622723, "output": 4543, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 17:26:45+01:00 · auto mode
+
+Session `0cea203e` · Claude Code 2.1.352 · branch `feature/update-score` · incomplete
+
+**Prompt**
+
+> /code-review
+
+- **Documents used:** `CLAUDE.md`
+
+<!-- ai-log {"date": "2026-12-25", "session": "0cea203e", "model": null, "tools": {}, "files": [], "plans": [], "docs": ["CLAUDE.md"], "input": 0, "output": 0, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 17:27:46+01:00 · claude-opus-5-6 · plan mode
+
+Session `0cea203e` · Claude Code 2.1.352 · branch `feature/update-score` · 1s · completed
+
+**Prompt**
+
+> <task-notification>
+> <task-id>af65e20ea4a410886</task-id>
+> <output-file>/private/tmp/claude-501/-Users-omalyi-IdeaProjects-LiveFootballWorldCupScoreboard/2ddee63f-8b4b-4815-8956-c1e8d1f487d4/tasks/af65e20ea4a410886.output</output-file>
+> <status>completed</status>
+> <summary>Agent "/code-review" finished</summary>
+> <note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+> <result>```json
+> []
+> ```
+>
+> No important findings. Tell the user in those words.</result>
+> <usage><subagent_tokens>100713</subagent_tokens><tool_uses>11</tool_uses><duration_ms>60386</duration_ms></usage>
+> </task-notification>
+
+- **Documents used:** `CLAUDE.md`
+- **Tokens:** 24,087 input (21,030 cache read, 3,055 cache write) · 7 output
+- **Context:** 24,094 / 1,000,000 (2%)
+
+<details><summary>Claude's reply</summary>
+
+> No important findings.
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "0cea203e", "model": "claude-opus-5-6", "tools": {}, "files": [], "plans": [], "docs": ["CLAUDE.md"], "input": 24087, "output": 7, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 17:40:30+01:00 · claude-opus-5-6 · plan mode
+
+Session `2ddee63f` · Claude Code 2.1.352 · branch `feature/update-score` · 2m 10s · completed
+
+**Prompt**
+
+> Extract to the new files, make them public if necessary: enum Side, record LiveMatch. Static methods to the util final classes with the only private default constructor: requireNotNegative, cleanName, isSpace, key.
+
+- **Plan approved:** [Split Scoreboard's helper types and static methods into their own files](docs/ai/plans/2026-12-25-174204-split-scoreboard-s-helper-types-and-static-methods-into-thei.md)
+- **Documents used:** `CLAUDE.md`
+- **Files changed:** `~/.claude/plans/explore-requirements-for-docs-mighty-knuth-of-2ddee63f-8b4b-4815-8956-c1e8d1f487d4.md`, `src/main/java/org/worldcup/scoreboard/Side.java`, `src/main/java/org/worldcup/scoreboard/LiveMatch.java`, `src/main/java/org/worldcup/scoreboard/TeamNames.java`, `src/main/java/org/worldcup/scoreboard/Scores.java`, `src/main/java/org/worldcup/scoreboard/Scoreboard.java`
+- **Tools:** Write ×6, Bash ×2, Read ×1, ToolSearch ×1, ExitPlanMode ×1
+- **Tokens:** 289,118 input (245,972 cache read, 43,134 cache write) · 5,599 output
+- **Context:** 64,590 / 1,000,000 (6%)
+
+<details><summary>Claude's reply</summary>
+
+> The types and static methods now live in their own files, and `Scoreboard.java` keeps only the board logic. A clean `mvn verify` passes: all 66 tests, unchanged, and the format check.
+>
+> | New file | Content |
+> |---|---|
+> | `Side.java` | the enum, with a new `label()` method so other classes can read the label |
+> | `LiveMatch.java` | the record, with `totalScore()` |
+> | `TeamNames.java` | `cleanName`, `key` and `isSpace` (private, as only `cleanName` uses it) |
+> | `Scores.java` | `requireNotNegative` |
+>
+> - **Nothing new is public:** all four types are in the same package as `Scoreboard`, so package-private access is enough. `Scoreboard` and `Match` are still the only public types.
+> - **Utility classes:** `TeamNames` and `Scores` are `final`, and their only constructor is private.
+> - **Javadoc:** I added short descriptions to both utility classes, `cleanName` and `requireNotNegative`. The moved comments are unchanged.
+>
+> Nothing is committed yet; this sits with "Update the score" and the `Side` enum change on `feature/update-score`.
+>
+> Want me to commit all of this to `feature/update-score`, push the branch, and open a pull request into `develop`?
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "2ddee63f", "model": "claude-opus-5-6", "tools": {"Read": 1, "Bash": 2, "ToolSearch": 1, "Write": 6, "ExitPlanMode": 1}, "files": ["~/.claude/plans/explore-requirements-for-docs-mighty-knuth-of-2ddee63f-8b4b-4815-8956-c1e8d1f487d4.md", "src/main/java/org/worldcup/scoreboard/Side.java", "src/main/java/org/worldcup/scoreboard/LiveMatch.java", "src/main/java/org/worldcup/scoreboard/TeamNames.java", "src/main/java/org/worldcup/scoreboard/Scores.java", "src/main/java/org/worldcup/scoreboard/Scoreboard.java"], "plans": [["Split Scoreboard's helper types and static methods into their own files", "docs/ai/plans/2026-12-25-174204-split-scoreboard-s-helper-types-and-static-methods-into-thei.md"]], "docs": ["CLAUDE.md"], "input": 289118, "output": 5599, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 17:55:58+01:00 · claude-opus-5-6 · plan mode
+
+Session `2ddee63f` · Claude Code 2.1.352 · branch `feature/update-score` · 1m 45s · completed
+
+**Prompt**
+
+> Create the following packages and move appropriate files there: model, util. Leave the Scoreboard the only file in the scoreboard package, the other must be nested
+
+- **Plan approved:** [Move the model and utility classes into nested packages](docs/ai/plans/2026-12-25-175648-move-the-model-and-utility-classes-into-nested-packages.md)
+- **Documents used:** `CLAUDE.md`
+- **Files changed:** `~/.claude/plans/explore-requirements-for-docs-mighty-knuth-of-2ddee63f-8b4b-4815-8956-c1e8d1f487d4.md`, `src/main/java/org/worldcup/scoreboard/model/Match.java`, `src/main/java/org/worldcup/scoreboard/model/LiveMatch.java`, `src/main/java/org/worldcup/scoreboard/model/Side.java`, `src/main/java/org/worldcup/scoreboard/util/TeamNames.java`, `src/main/java/org/worldcup/scoreboard/util/Scores.java`, `src/main/java/org/worldcup/scoreboard/Scoreboard.java`, `src/test/java/org/worldcup/scoreboard/ScoreboardTest.java`, `src/test/java/org/worldcup/scoreboard/ScoreboardBenchmark.java`, `src/test/java/org/worldcup/scoreboard/steps/ScoreboardSteps.java`
+- **Tools:** Read ×10, Write ×5, Edit ×5, Bash ×3, ToolSearch ×1, ExitPlanMode ×1
+- **Tokens:** 429,178 input (377,268 cache read, 51,894 cache write) · 6,613 output
+- **Context:** 73,370 / 1,000,000 (7%)
+
+<details><summary>Claude's reply</summary>
+
+> `Scoreboard.java` is now the only main source file directly in `org.worldcup.scoreboard`; the other five are in nested packages. A clean `mvn verify` passes: all 66 tests and the format check.
+>
+> | Package | Files |
+> |---|---|
+> | `org.worldcup.scoreboard` | `Scoreboard` |
+> | `org.worldcup.scoreboard.model` | `Match`, `LiveMatch`, `Side` |
+> | `org.worldcup.scoreboard.util` | `TeamNames`, `Scores` |
+>
+> - **More types are public:** `LiveMatch`, `Side`, `TeamNames` and `Scores` had to become `public`, because Java gives nested packages no special access to each other. Library users can now see them, so their Javadoc says "Internal: not part of the library's API."
+> - **`Match` has a new import:** library users now need `org.worldcup.scoreboard.model.Match`.
+> - **Tests:** only imports changed. The test files stay in their current packages, as I took your request to be about the main sources.
+>
+> I did not run the benchmark, but it compiles with the new import.
+>
+> Nothing is committed yet; this sits with "Update the score" and the two earlier refactorings on `feature/update-score`.
+>
+> Want me to commit all of this to `feature/update-score`, push the branch, and open a pull request into `develop`?
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "2ddee63f", "model": "claude-opus-5-6", "tools": {"Bash": 3, "ToolSearch": 1, "Read": 10, "Write": 5, "ExitPlanMode": 1, "Edit": 5}, "files": ["~/.claude/plans/explore-requirements-for-docs-mighty-knuth-of-2ddee63f-8b4b-4815-8956-c1e8d1f487d4.md", "src/main/java/org/worldcup/scoreboard/model/Match.java", "src/main/java/org/worldcup/scoreboard/model/LiveMatch.java", "src/main/java/org/worldcup/scoreboard/model/Side.java", "src/main/java/org/worldcup/scoreboard/util/TeamNames.java", "src/main/java/org/worldcup/scoreboard/util/Scores.java", "src/main/java/org/worldcup/scoreboard/Scoreboard.java", "src/test/java/org/worldcup/scoreboard/ScoreboardTest.java", "src/test/java/org/worldcup/scoreboard/ScoreboardBenchmark.java", "src/test/java/org/worldcup/scoreboard/steps/ScoreboardSteps.java"], "plans": [["Move the model and utility classes into nested packages", "docs/ai/plans/2026-12-25-175648-move-the-model-and-utility-classes-into-nested-packages.md"]], "docs": ["CLAUDE.md"], "input": 429178, "output": 6613, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 17:58:36+01:00 · claude-opus-5-6 · plan mode
+
+Session `2ddee63f` · Claude Code 2.1.352 · branch `feature/update-score` · 2m 30s · completed
+
+**Prompt**
+
+> Create an interface for the Scorebord class, it must include all the public classes the Scoreboard has. Suggest several names
+
+**User input during the work**
+
+> **Question:** What should the interface with Scoreboard's public methods (startMatch, updateScore, getSummary) be called?
+>
+> **Answer:** Scoreboard (Recommended)
+>
+> **Question:** You asked earlier for Scoreboard to be the only file in org.worldcup.scoreboard. Where should the interface go?
+>
+> **Answer:** Main package (Recommended)
+
+- **Plan approved:** [Extract a Scoreboard interface](docs/ai/plans/2026-12-25-180017-extract-a-scoreboard-interface.md)
+- **Documents used:** `CLAUDE.md`
+- **Files changed:** `~/.claude/plans/explore-requirements-for-docs-mighty-knuth-of-2ddee63f-8b4b-4815-8956-c1e8d1f487d4.md`, `src/main/java/org/worldcup/scoreboard/InMemoryScoreboard.java`, `src/main/java/org/worldcup/scoreboard/Scoreboard.java`, `src/test/java/org/worldcup/scoreboard/ScoreboardTest.java`, `src/test/java/org/worldcup/scoreboard/ScoreboardBenchmark.java`, `src/test/java/org/worldcup/scoreboard/steps/ScoreboardSteps.java`, `docs/prd/performance-test.md`, `README.md`
+- **Tools:** Edit ×8, Bash ×3, Write ×3, Read ×3, AskUserQuestion ×1, ExitPlanMode ×1
+- **Tokens:** 494,281 input (471,796 cache read, 22,473 cache write) · 7,361 output
+- **Context:** 95,814 / 1,000,000 (10%)
+
+<details><summary>Claude's reply</summary>
+
+> `Scoreboard` is now an interface with all three public methods: `startMatch`, `updateScore` and `getSummary`. The class that implements it is now called `InMemoryScoreboard`. A clean `mvn verify` passes: all 66 tests and the format check.
+>
+> - **Usage:** callers now write `Scoreboard board = new InMemoryScoreboard()`. Both types are in `org.worldcup.scoreboard`.
+> - **Javadoc:** the method descriptions and exceptions moved to the interface unchanged. It now also says that implementations must be safe to use from several threads.
+> - **Logic:** nothing changed in the class except its name, its description and `@Override` on the three methods.
+> - **Tests:** they still use the `Scoreboard` type and only create an `InMemoryScoreboard`. No expectations changed.
+> - **Docs:** `README.md` has a new row for this decision, and `docs/prd/performance-test.md` uses the new class name.
+>
+> I did not run the benchmark, but it compiles with the new class. Nothing is committed yet; this sits with "Update the score" and the earlier refactorings on `feature/update-score`.
+>
+> Want me to commit all of this to `feature/update-score`, push the branch, and open a pull request into `develop`?
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "2ddee63f", "model": "claude-opus-5-6", "tools": {"AskUserQuestion": 1, "Bash": 3, "Write": 3, "ExitPlanMode": 1, "Read": 3, "Edit": 8}, "files": ["~/.claude/plans/explore-requirements-for-docs-mighty-knuth-of-2ddee63f-8b4b-4815-8956-c1e8d1f487d4.md", "src/main/java/org/worldcup/scoreboard/InMemoryScoreboard.java", "src/main/java/org/worldcup/scoreboard/Scoreboard.java", "src/test/java/org/worldcup/scoreboard/ScoreboardTest.java", "src/test/java/org/worldcup/scoreboard/ScoreboardBenchmark.java", "src/test/java/org/worldcup/scoreboard/steps/ScoreboardSteps.java", "docs/prd/performance-test.md", "README.md"], "plans": [["Extract a Scoreboard interface", "docs/ai/plans/2026-12-25-180017-extract-a-scoreboard-interface.md"]], "docs": ["CLAUDE.md"], "input": 494281, "output": 7361, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 18:03:15+01:00 · claude-opus-5-6 · plan mode
+
+Session `2ddee63f` · Claude Code 2.1.352 · branch `feature/update-score` · 37s · completed
+
+**Prompt**
+
+> /ai-summary
+
+- **Plan approved:** [Bring the AI usage summary in AI.md up to date](docs/ai/plans/2026-12-25-180342-bring-the-ai-usage-summary-in-ai-md-up-to-date.md)
+- **Documents used:** `CLAUDE.md`
+- **Files changed:** `~/.claude/plans/explore-requirements-for-docs-mighty-knuth-of-2ddee63f-8b4b-4815-8956-c1e8d1f487d4.md`
+- **Tools:** Bash ×6, Read ×4, ToolSearch ×1, Write ×1, ExitPlanMode ×1
+- **Tokens:** 846,833 input (685,443 cache read, 161,378 cache write) · 4,103 output
+- **Context:** 183,295 / 1,000,000 (18%)
+
+<details><summary>Claude's reply</summary>
+
+> I've replaced the summary in `AI.md`, and a comparison with the previous version shows that nothing else in the file changed. It now also covers "Update the score", the refactorings and the two later code reviews:
+>
+> > Claude Code with the Claude Opus 5.6 model is the only AI tool recorded in this log. It set up the project (Maven, Cucumber, `CLAUDE.md`, git, and hooks that keep this log, enforce scenario-first development, format Java code and run `mvn verify`), wrote the planning documents and `README.md`, and built "Start a new match" and "Update the score" with their tests, plus benchmarks for starting matches and reading the summary; finishing a match, the ordered summary and finding a team's match are planned but not finished. The user set the ATDD/BDD approach, the stack and the formatter, approved a plan before most changes, and made the main product decisions, often by accepting Claude's recommendation: teams identify a match, a score update sends both totals and may lower them, the library is thread-safe, and the additional operation finds a team's live match. They also limited the first scenario to a failing test before allowing the code, required support for thousands of live matches, asked for benchmarks up to a million and questioned the slowest result, which Claude's measurements traced to memory layout after garbage collection rather than the algorithm. After "Update the score" was built, the user directed its refactoring step by step: an enum for the home and away sides, separate files for the helper types and methods, nested `model` and `util` packages, and a `Scoreboard` interface implemented by `InMemoryScoreboard`. The user started three code reviews with Claude Code: the first found two faults in how team names were compared and cleaned, which the user had fixed; the second found three rarer gaps in the same code, which are still open; and the third, run before most of the refactoring, reported no important findings. Claude reported that all Cucumber and JUnit tests and the format check passed after each code change, and that some scenarios passed at once because earlier code already covered them; the log does not record a manual code review or test run by the user, and updating a score has not been benchmarked. Along the way, match storage moved from a list to a map by team name and then to a map with a sorted set, after measurements contradicted Claude's first recommendation, and the first version of the name fix was reworked because a benchmark showed that it slowed down starting a match.
+>
+> - **Your own checks:** if you reviewed the code or ran the tests yourself, tell me and I'll correct the sentence that says the log doesn't record it.
+> - **Run it again later:** three operations are unfinished, so run `/ai-summary` again when they are done.
+>
+> Nothing is committed.
+>
+> Is this summary accurate, and did you use any other AI tools that should be added?
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "2ddee63f", "model": "claude-opus-5-6", "tools": {"Bash": 6, "Read": 4, "ToolSearch": 1, "Write": 1, "ExitPlanMode": 1}, "files": ["~/.claude/plans/explore-requirements-for-docs-mighty-knuth-of-2ddee63f-8b4b-4815-8956-c1e8d1f487d4.md"], "plans": [["Bring the AI usage summary in AI.md up to date", "docs/ai/plans/2026-12-25-180342-bring-the-ai-usage-summary-in-ai-md-up-to-date.md"]], "docs": ["CLAUDE.md"], "input": 846833, "output": 4103, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 18:04:42+01:00 · auto mode
+
+Session `2b3f4809` · Claude Code 2.1.352 · branch `feature/update-score` · incomplete
+
+**Prompt**
+
+> /code-review
+
+- **Documents used:** `CLAUDE.md`
+
+<!-- ai-log {"date": "2026-12-25", "session": "2b3f4809", "model": null, "tools": {}, "files": [], "plans": [], "docs": ["CLAUDE.md"], "input": 0, "output": 0, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 18:05:46+01:00 · claude-opus-5-6 · auto mode
+
+Session `2b3f4809` · Claude Code 2.1.352 · branch `feature/update-score` · 1s · completed
+
+**Prompt**
+
+> <task-notification>
+> <task-id>a9a28756f8f632c19</task-id>
+> <output-file>/private/tmp/claude-501/-Users-omalyi-IdeaProjects-LiveFootballWorldCupScoreboard/2b3f4809-aba6-477a-b87b-36be52c0dd27/tasks/a9a28756f8f632c19.output</output-file>
+> <status>completed</status>
+> <summary>Agent "/code-review" finished</summary>
+> <note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+> <result>```json
+> []
+> ```
+>
+> No important findings. Tell the user in those words.</result>
+> <usage><subagent_tokens>92238</subagent_tokens><tool_uses>10</tool_uses><duration_ms>62176</duration_ms></usage>
+> </task-notification>
+
+- **Documents used:** `CLAUDE.md`
+- **Tokens:** 24,287 input (21,030 cache read, 3,255 cache write) · 27 output
+- **Context:** 24,314 / 1,000,000 (2%)
+
+<details><summary>Claude's reply</summary>
+
+> The code review of your working changes on `feature/update-score` finished: no important findings.
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "2b3f4809", "model": "claude-opus-5-6", "tools": {}, "files": [], "plans": [], "docs": ["CLAUDE.md"], "input": 24287, "output": 27, "agent_input": 0, "agent_output": 0} -->
 
