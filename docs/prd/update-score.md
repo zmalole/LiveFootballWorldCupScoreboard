@@ -2,7 +2,7 @@
 
 Source: core operation 2 in `ODDS and Data - JAVA Coding Task.pdf`
 
-Status: not started
+Status: done
 
 Depends on: [Start a new match](start-new-match.md)
 
@@ -27,12 +27,15 @@ void updateScore(String homeTeam, String awayTeam, int homeScore, int awayScore)
 - **The caller sends both totals, not single goals.** A missed or repeated update is put right by the next one. With goal increments, the score would stay wrong.
 - **A score can go down.** A goal can be disallowed after a VAR review. The trade-off is that the library cannot detect updates that arrive in the wrong order.
 - **There is no upper limit.** Any limit would be arbitrary.
+- **Sending the current score again is accepted.** It changes nothing, so a repeated update is harmless.
+- **Invalid input is reported before a match that is not in progress**, as when a match is started.
 
 ## Scenarios
 
-- [ ] The score changes to the given totals
-- [ ] Only the named match changes
-- [ ] The score can be lowered after a correction
-- [ ] Team names match regardless of case and outer spaces
-- [ ] Rejected: negative home or away score, and the old score stays (outline)
-- [ ] Rejected: match not in progress, including home and away swapped (outline)
+- [x] The score changes to the given totals
+- [x] The score can be lowered after a correction
+- [x] Only the named match changes
+- [x] Rejected: match not in progress, including home and away swapped, teams from different matches, and the same team twice (outline)
+- [x] Rejected: missing or blank home or away name (outline)
+- [x] Team names match regardless of case, outer spaces and how accented letters are stored (outline)
+- [x] Rejected: negative home or away score, and the old score stays (outline)
