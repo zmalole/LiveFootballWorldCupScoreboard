@@ -7,11 +7,11 @@ Claude Code with the Claude Opus 5.6 model was the only AI tool recorded in this
 <!-- ai-summary:end -->
 
 <!-- ai-figures:start -->
-- **Prompts:** 12 in 10 sessions, 2026-12-25
-- **Models:** claude-opus-5-6 ×12
-- **Tools:** Bash ×71, Write ×26, Read ×14, ExitPlanMode ×12, ToolSearch ×11, AskUserQuestion ×7, Agent ×3, Edit ×2
-- **Tokens:** 6,375,656 input · 113,712 output (plus subagents: 878,758 input · 27,114 output)
-- **Project files changed:** 12
+- **Prompts:** 14 in 11 sessions, 2026-12-25
+- **Models:** claude-opus-5-6 ×14
+- **Tools:** Bash ×76, Write ×33, Read ×16, ExitPlanMode ×14, ToolSearch ×13, AskUserQuestion ×8, Agent ×3, Edit ×2
+- **Tokens:** 6,990,107 input · 124,307 output (plus subagents: 878,758 input · 27,114 output)
+- **Project files changed:** 16
 
 ### Artifacts
 
@@ -26,6 +26,8 @@ Claude Code with the Claude Opus 5.6 model was the only AI tool recorded in this
 - Plan: [Run all tests when Claude finishes](docs/ai/plans/2026-12-25-104825-run-all-tests-when-claude-finishes.md)
 - Plan: [Initialise git and push the project to a public GitHub repo on develop](docs/ai/plans/2026-12-25-105346-initialise-git-and-push-the-project-to-a-public-github-repo.md)
 - Plan: [Create a protected default main branch on GitHub](docs/ai/plans/2026-12-25-105706-create-a-protected-default-main-branch-on-github.md)
+- Plan: [Commit and push the AI log changes to develop](docs/ai/plans/2026-12-25-105949-commit-and-push-the-ai-log-changes-to-develop.md)
+- Plan: [Plan the five scoreboard operations in docs/prd](docs/ai/plans/2026-12-25-120132-plan-the-five-scoreboard-operations-in-docs-prd.md)
 - Document: `docs/prd/ODDS and Data - JAVA Coding Task.pdf`
 - Document: `CLAUDE.md`
 <!-- ai-figures:end -->
@@ -537,4 +539,88 @@ Session `9004ca92` · Claude Code 2.1.352 · 1m 21s · completed
 </details>
 
 <!-- ai-log {"date": "2026-12-25", "session": "9004ca92", "model": "claude-opus-5-6", "tools": {"Bash": 2, "ToolSearch": 1, "AskUserQuestion": 1, "Write": 1, "ExitPlanMode": 1}, "files": ["~/.claude/plans/perform-git-init-create-wise-beaver-of-9004ca92-04f3-472d-9190-505dbf11ed14.md"], "plans": [["Create a protected default main branch on GitHub", "docs/ai/plans/2026-12-25-105706-create-a-protected-default-main-branch-on-github.md"]], "docs": ["CLAUDE.md"], "input": 237445, "output": 2308, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 10:59:33+01:00 · claude-opus-5-6 · plan mode
+
+Session `9004ca92` · Claude Code 2.1.352 · 24s · completed
+
+**Prompt**
+
+> Commit and push in develop branch recently changed files
+
+- **Plan approved:** [Commit and push the AI log changes to develop](docs/ai/plans/2026-12-25-105949-commit-and-push-the-ai-log-changes-to-develop.md)
+- **Documents used:** `CLAUDE.md`
+- **Files changed:** `~/.claude/plans/perform-git-init-create-wise-beaver-of-9004ca92-04f3-472d-9190-505dbf11ed14.md`
+- **Tools:** Bash ×3, ToolSearch ×1, Write ×1, ExitPlanMode ×1
+- **Tokens:** 257,152 input (223,675 cache read, 33,465 cache write) · 1,700 output
+- **Context:** 54,716 / 1,000,000 (5%)
+
+<details><summary>Claude's reply</summary>
+
+> The recent changes are committed and pushed to `develop` as `629015d`, "Log git setup and main branch prompts and plans". Local and remote `develop` match.
+>
+> - **Committed files:** `AI.md` and the two saved plans in `docs/ai/plans/` (the git setup and the `main` branch). No code changed, so I didn't run any tests.
+> - **`main`:** it's still at `7a40d7d`, one commit behind `develop`. Bringing it up to date takes a pull request from `develop`.
+> - **Next uncommitted changes:** the logging hook will add this prompt to `AI.md` and save its plan when I finish. They can go in with your next commit.
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "9004ca92", "model": "claude-opus-5-6", "tools": {"Bash": 3, "ToolSearch": 1, "Write": 1, "ExitPlanMode": 1}, "files": ["~/.claude/plans/perform-git-init-create-wise-beaver-of-9004ca92-04f3-472d-9190-505dbf11ed14.md"], "plans": [["Commit and push the AI log changes to develop", "docs/ai/plans/2026-12-25-105949-commit-and-push-the-ai-log-changes-to-develop.md"]], "docs": ["CLAUDE.md"], "input": 257152, "output": 1700, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 11:44:56+01:00 · claude-opus-5-6 · plan mode
+
+Session `2bb77baa` · Claude Code 2.1.352 · branch `develop` · 17m 18s · completed
+
+**Prompt**
+
+> Explore 'docs/prd/ODDS and Data - JAVA Coding Task.pdf' file, see the requirements. Let's plan all required functions by creating/updating *.md files in the prd folder one by one. The first operation is already there as a placeholder - start-new-match.md
+
+**User input during the work**
+
+> **Question:** How should callers identify a match when they update or finish it? The PRD doesn't say.
+>
+> **Answer:** Home + away team (Recommended)
+>
+> **Question:** What should 'Update the score' accept?
+>
+> **Answer:** Absolute, may decrease (Recommended)
+>
+> **Question:** Which one additional operation should the library have (core operation 5)?
+>
+> **Answer:** Find a team's live match (Recommended)
+>
+> **Question:** Should the scoreboard be safe to use from several threads at once? The PRD only says 'multiple simultaneous matches'.
+>
+> **Answer:** Thread-safe (Recommended)
+
+- **Plan approved:** [Plan the five scoreboard operations in docs/prd](docs/ai/plans/2026-12-25-120132-plan-the-five-scoreboard-operations-in-docs-prd.md)
+- **Documents used:** `docs/prd/ODDS and Data - JAVA Coding Task.pdf`, `CLAUDE.md`
+- **Files changed:** `~/.claude/plans/explore-docs-prd-odds-and-data-atomic-thompson-of-2bb77baa-ba66-474d-995e-a6541605a482.md`, `docs/prd/update-score.md`, `docs/prd/finish-match.md`, `docs/prd/get-summary.md`, `docs/prd/find-team-match.md`, `docs/prd/start-new-match.md`
+- **Tools:** Write ×6, Read ×2, Bash ×2, ToolSearch ×1, AskUserQuestion ×1, ExitPlanMode ×1
+- **Tokens:** 357,299 input (308,574 cache read, 48,711 cache write) · 8,895 output
+- **Context:** 70,281 / 1,000,000 (7%)
+
+<details><summary>Claude's reply</summary>
+
+> All five operations now have a planning document in `docs/prd`. Each one covers behaviour, a sketch of the API, rejected input, decisions with trade-offs, and a checklist of scenarios to build one at a time.
+>
+> | # | Document | Main decisions |
+> |---|---|---|
+> | 1 | `start-new-match.md` (updated) | A match is identified by home and away team, and a team can be in only one live match |
+> | 2 | `update-score.md` | The caller sends both totals; a score can go down but not below zero |
+> | 3 | `finish-match.md` | Finished matches are removed and not kept; finishing twice is an error |
+> | 4 | `get-summary.md` | Tied matches are ordered by a start counter, not a clock; includes the PRD example |
+> | 5 | `find-team-match.md` | Our additional operation: returns a team's live match, or nothing if it isn't playing |
+>
+> - **Shared rules:** team names, match identity, errors and thread safety are defined once in `start-new-match.md`, and the other files link there.
+> - **Early summary method:** the first operation also adds a basic, unordered `getSummary()`, because its scenarios need a way to read the scoreboard. Operation 4 adds the ordering.
+> - **PRD conditions for the additional operation:** the README explanation and the separate git commit are on the checklist in `find-team-match.md`.
+>
+> I changed only documentation, so I didn't run Maven, and nothing is committed. `README.md` doesn't exist yet; the assumptions go there as their scenarios are written.
+>
+> The next step is the first scenario in `start-new-match.md`: "A new match starts at 0 - 0".
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "2bb77baa", "model": "claude-opus-5-6", "tools": {"Read": 2, "Bash": 2, "ToolSearch": 1, "AskUserQuestion": 1, "Write": 6, "ExitPlanMode": 1}, "files": ["~/.claude/plans/explore-docs-prd-odds-and-data-atomic-thompson-of-2bb77baa-ba66-474d-995e-a6541605a482.md", "docs/prd/update-score.md", "docs/prd/finish-match.md", "docs/prd/get-summary.md", "docs/prd/find-team-match.md", "docs/prd/start-new-match.md"], "plans": [["Plan the five scoreboard operations in docs/prd", "docs/ai/plans/2026-12-25-120132-plan-the-five-scoreboard-operations-in-docs-prd.md"]], "docs": ["docs/prd/ODDS and Data - JAVA Coding Task.pdf", "CLAUDE.md"], "input": 357299, "output": 8895, "agent_input": 0, "agent_output": 0} -->
 
