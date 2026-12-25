@@ -1,9 +1,9 @@
 package org.worldcup.scoreboard;
 
+import java.text.Normalizer;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.NavigableSet;
 import java.util.TreeSet;
@@ -33,33 +33,56 @@ public final class Scoreboard {
     public synchronized void startMatch(String homeTeam, String awayTeam) {
         String home = cleanName(homeTeam, "Home");
         String away = cleanName(awayTeam, "Away");
-        if (key(home).equals(key(away))) {
+        String homeKey = key(home);
+        String awayKey = key(away);
+        if (homeKey.equals(awayKey)) {
             throw new IllegalArgumentException(home + " cannot play against itself");
         }
-        requireNotPlaying(home);
-        requireNotPlaying(away);
+        requireNotPlaying(home, homeKey);
+        requireNotPlaying(away, awayKey);
         LiveMatch match = new LiveMatch(new Match(home, away, 0, 0), startedMatches++);
-        matchesByTeam.put(key(home), match);
-        matchesByTeam.put(key(away), match);
+        matchesByTeam.put(homeKey, match);
+        matchesByTeam.put(awayKey, match);
         sortedMatches.add(match);
     }
 
-    private void requireNotPlaying(String team) {
-        if (matchesByTeam.containsKey(key(team))) {
+    private void requireNotPlaying(String team, String key) {
+        if (matchesByTeam.containsKey(key)) {
             throw new IllegalStateException(team + " is already playing");
         }
     }
 
     private static String cleanName(String team, String side) {
-        if (team == null || team.isBlank()) {
+        if (team == null || team.chars().allMatch(Scoreboard::isSpace)) {
             throw new IllegalArgumentException(side + " team name is missing or blank");
         }
-        return team.strip();
+        int start = 0;
+        int end = team.length();
+        while (isSpace(team.charAt(start))) {
+            start++;
+        }
+        while (isSpace(team.charAt(end - 1))) {
+            end--;
+        }
+        return team.substring(start, end);
     }
 
-    /** Two names with the same key mean the same team. */
+    /** Includes non-breaking spaces, which {@link Character#isWhitespace} leaves out. */
+    private static boolean isSpace(int character) {
+        return Character.isWhitespace(character) || Character.isSpaceChar(character);
+    }
+
+    /**
+     * Two names with the same key mean the same team. An accented letter can be stored as one character or as a letter
+     * and a combining accent, so these forms are unified first. Case is then ignored for each character, as in
+     * {@link String#equalsIgnoreCase}, because {@link String#toLowerCase} turns "İ" into two characters.
+     */
     private static String key(String team) {
-        return team.toLowerCase(Locale.ROOT);
+        return Normalizer.normalize(team, Normalizer.Form.NFC)
+                .codePoints()
+                .map(character -> Character.toLowerCase(Character.toUpperCase(character)))
+                .collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append)
+                .toString();
     }
 
     /** Returns an unmodifiable snapshot of the matches in progress, in no particular order. */

@@ -15,7 +15,7 @@ Adds a match between a home team and an away team to the scoreboard, with the sc
 These rules apply to every operation.
 
 - **Match identity:** a match is identified by its home team and away team, in that order. "Canada - Mexico" does not identify "Mexico - Canada".
-- **Team names:** a name must not be missing or blank. Outer spaces are removed and comparison ignores case. A match shows the names as given when it started, without the outer spaces.
+- **Team names:** a name must not be missing or blank. Outer spaces, including non-breaking ones, are removed. Comparison ignores case and whether an accented letter is stored as one character or two, but not the accent itself: "Turkiye" is not "Türkiye". A match shows the names as given when it started, without the outer spaces.
 - **Errors:** invalid input throws `IllegalArgumentException`. A conflict with the current state of the scoreboard throws `IllegalStateException`. A rejected call changes nothing.
 - **Threads:** all operations can be called from several threads at once. Each one takes effect completely or not at all.
 
@@ -46,8 +46,10 @@ The scenarios need to read the scoreboard, so this operation also adds a minimal
 - [x] A new match starts at 0 - 0
 - [x] Several matches can be in progress at once
 - [x] Outer spaces around team names are removed
+- [x] Outer non-breaking spaces around team names are removed
 - [x] Rejected: missing or blank home or away name (outline)
 - [x] Rejected: a team playing itself, including in different case (outline)
 - [x] Rejected: a team already in a live match, as home or away (outline)
+- [x] Rejected: a team already in a live match, in another spelling of its name (outline)
 - [x] Matches started at the same time from several threads all appear
 - [x] When the same match is started from several threads, exactly one start succeeds

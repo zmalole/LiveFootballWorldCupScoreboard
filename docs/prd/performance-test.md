@@ -52,6 +52,21 @@ Measured on 2026-12-25 on an Apple M1 Pro with JDK 25, using the code in commit 
 - The summary takes less than 1 ms up to 100,000 matches. At 1,000,000 it is about 100 times slower than at 100,000, for 10 times the matches. The garbage collector causes most of this jump, not the scoreboard's algorithm: see [below](#why-the-summary-jumps-at-1000000-matches).
 - The error margins of this run were not recorded.
 
+## After the team name fix
+
+Measured on 2026-12-25 on the same machine, after team names began to match regardless of how accented letters are stored:
+
+| Live matches | Start one match | Get a summary |
+|---:|---:|---:|
+| 100 | 0.24 ± 0.02 µs | 0.0005 ms |
+| 1,000 | 0.27 ± 0.01 µs | 0.007 ms |
+| 10,000 | 0.32 ± 0.01 µs | 0.078 ms |
+| 100,000 | 0.53 ± 0.07 µs | 0.81 ± 0.11 ms |
+| 1,000,000 | 0.59 ± 0.05 µs | 39 ± 0.3 ms |
+
+- Starting a match takes about 20 to 50% longer than in the baseline, because preparing a name for comparison does more work.
+- The code of the summary did not change, but its times did. At 1,000,000 matches, a run shortly before this one gave 57 ms. The cause was not investigated; the memory state described below is a likely one.
+
 ## Why the summary jumps at 1,000,000 matches
 
 Investigated on 2026-12-25 on the same machine and code. The two sizes were measured in different memory states:

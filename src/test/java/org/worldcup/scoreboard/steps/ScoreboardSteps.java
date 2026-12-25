@@ -13,12 +13,15 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.worldcup.scoreboard.ConcurrentCalls;
 import org.worldcup.scoreboard.Match;
 import org.worldcup.scoreboard.Scoreboard;
 
 public class ScoreboardSteps {
+
+    private static final Pattern CHARACTER_CODE = Pattern.compile("\\\\u([0-9A-F]{4})");
 
     private Scoreboard scoreboard;
     private RuntimeException rejection;
@@ -29,10 +32,16 @@ public class ScoreboardSteps {
     private List<Scoreboard> scoreboards;
     private final List<List<Optional<RuntimeException>>> outcomesPerScoreboard = new ArrayList<>();
 
-    /** A quoted team name, or the word {@code missing} for no name at all. */
+    /**
+     * A quoted team name, or the word {@code missing} for no name at all. A backslash, {@code u} and four hex digits
+     * stand for the character with that code.
+     */
     @ParameterType("\"([^\"]*)\"|missing")
     public String team(String name) {
-        return name;
+        if (name == null) {
+            return null;
+        }
+        return CHARACTER_CODE.matcher(name).replaceAll(code -> Character.toString(Integer.parseInt(code.group(1), 16)));
     }
 
     @Given("an empty scoreboard")
@@ -45,7 +54,7 @@ public class ScoreboardSteps {
         scoreboard.startMatch(homeTeam, awayTeam);
     }
 
-    @When("I start a match between home team {string} and away team {string}")
+    @When("I start a match between home team {team} and away team {team}")
     public void iStartAMatch(String homeTeam, String awayTeam) {
         scoreboard.startMatch(homeTeam, awayTeam);
     }

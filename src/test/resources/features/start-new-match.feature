@@ -19,6 +19,12 @@ Feature: Start a new match
     When I start a match between home team "  Mexico " and away team " Canada  "
     Then the scoreboard shows "Mexico" 0 - 0 "Canada"
 
+  # \u00A0, \u2007 and \u202F are non-breaking spaces, here and in the next scenario.
+  Scenario: Outer non-breaking spaces around team names are removed
+    Given an empty scoreboard
+    When I start a match between home team "\u00A0Mexico\u202F" and away team "\u2007Canada "
+    Then the scoreboard shows "Mexico" 0 - 0 "Canada"
+
   Scenario Outline: A match with a missing or blank team name is rejected
     Given an empty scoreboard
     When I try to start a match between home team <home team> and away team <away team>
@@ -33,6 +39,9 @@ Feature: Start a new match
       | "Mexico"  | missing   |
       | "Mexico"  | ""        |
       | "Mexico"  | "   "     |
+      | "\u00A0"  | "Canada"  |
+      | "\u2007"  | "Canada"  |
+      | "Mexico"  | "\u202F"  |
 
   Scenario Outline: A match of a team against itself is rejected
     Given an empty scoreboard
@@ -45,6 +54,7 @@ Feature: Start a new match
       | "Mexico"  | "Mexico"   |
       | "Mexico"  | "MEXICO"   |
       | "Mexico"  | " mexico " |
+      | "Türkiye" | "TÜRKİYE"  |
 
   Scenario Outline: A match with a team that is already playing is rejected
     Given an empty scoreboard
@@ -63,6 +73,21 @@ Feature: Start a new match
       | "Spain"    | "canada"  |
       | "Mexico"   | "Canada"  |
       | "Canada"   | "Mexico"  |
+
+  # \u0307 is a combining dot above and \u0327 a combining cedilla. Each joins the letter before it.
+  Scenario Outline: A team that is already playing is recognised in another spelling of its name
+    Given an empty scoreboard
+    And a match in progress between home team "Türkiye" and away team "Curaçao"
+    When I try to start a match between home team <home team> and away team "Spain"
+    Then the match is rejected as a conflict
+    And the scoreboard shows "Türkiye" 0 - 0 "Curaçao"
+
+    Examples:
+      | home team       |
+      | "TÜRKİYE"       |
+      | "TÜRKI\u0307YE" |
+      | "Curac\u0327ao" |
+      | "CURAC\u0327AO" |
 
   Scenario: Matches started at the same time all appear
     Given an empty scoreboard
