@@ -3,15 +3,15 @@
 ## Summary
 
 <!-- ai-summary:start -->
-Claude Code with the Claude Opus 5.6 model was the only AI tool recorded in this log. So far it has been used to prepare the project rather than to build the scoreboard: it wrote the hook that keeps this log, `CLAUDE.md`, the Maven and Cucumber setup, and hooks that enforce scenario-first development, format Java code and run `mvn verify` when Claude finishes. The user started every task in plan mode and approved a plan before the changes were made; one plan was first declined with a request to see the content of the logging script. The user set the ATDD/BDD approach with Given-When-Then, the stack (Java, Cucumber and Maven) and the formatter. They also answered Claude's questions on how the hooks should behave, for example that a red build sends Claude back only once and that edits to production code need the user's confirmation when all scenarios pass. Claude reported that the hook scripts passed their tests, that it tried the scenario guard and the final `mvn verify` hook with real Maven runs in a separate copy, and that it saw the guard, formatting and verify hooks work in live sessions; no feature scenarios existed yet, so these checks cover the tooling only. Some things changed along the way: the build uses JUnit 6 instead of the planned JUnit 5, Maven runs on JDK 25 because the formatter crashes on JDK 27, and the task PDF was moved to `docs/prd/`.
+Claude Code with the Claude Opus 5.6 model is the only AI tool recorded in this log. It set up the project (Maven, Cucumber, `CLAUDE.md`, git, and hooks that keep this log, enforce scenario-first development, format Java code and run `mvn verify`), wrote the planning documents and `README.md`, and built the first operation, "Start a new match", with its tests and benchmarks; the other operations are planned but not built. The user set the ATDD/BDD approach, the stack and the formatter, and approved a plan before most changes, once declining it first to see the logging script. The user also made the main product decisions, often by accepting Claude's recommendation: teams identify a match, a score update sends both totals and may lower them, the library is thread-safe, and the additional operation finds a team's live match. They limited the first scenario to a failing test before allowing the code, and later required support for thousands of live matches and benchmarks up to a million. Claude reported that all Cucumber and JUnit tests and the format check pass on Java 25, that both thread scenarios failed when the lock was left out, and that one JUnit test for reading during starts would not notice a missing lock; the log does not record a separate code review or test run by the user. The way matches are stored changed most: a list became a map by team name, then a planned list with a set was dropped because measurements contradicted Claude's expectation, and the user chose a map with a sorted set, which makes the summary faster but starting a match slower. Sorting by total score is already in the code but not tested yet, because scores cannot be updated.
 <!-- ai-summary:end -->
 
 <!-- ai-figures:start -->
-- **Prompts:** 14 in 11 sessions, 2026-12-25
-- **Models:** claude-opus-5-6 ×14
-- **Tools:** Bash ×76, Write ×33, Read ×16, ExitPlanMode ×14, ToolSearch ×13, AskUserQuestion ×8, Agent ×3, Edit ×2
-- **Tokens:** 6,990,107 input · 124,307 output (plus subagents: 878,758 input · 27,114 output)
-- **Project files changed:** 16
+- **Prompts:** 30 in 12 sessions, 2026-12-25
+- **Models:** claude-opus-5-6 ×30
+- **Tools:** Bash ×123, Write ×56, Read ×37, ExitPlanMode ×24, ToolSearch ×19, Edit ×18, AskUserQuestion ×12, Agent ×3
+- **Tokens:** 12,243,034 input · 197,124 output (plus subagents: 878,758 input · 27,114 output)
+- **Project files changed:** 24
 
 ### Artifacts
 
@@ -28,8 +28,20 @@ Claude Code with the Claude Opus 5.6 model was the only AI tool recorded in this
 - Plan: [Create a protected default main branch on GitHub](docs/ai/plans/2026-12-25-105706-create-a-protected-default-main-branch-on-github.md)
 - Plan: [Commit and push the AI log changes to develop](docs/ai/plans/2026-12-25-105949-commit-and-push-the-ai-log-changes-to-develop.md)
 - Plan: [Plan the five scoreboard operations in docs/prd](docs/ai/plans/2026-12-25-120132-plan-the-five-scoreboard-operations-in-docs-prd.md)
+- Plan: [Commit the PRD plans, then add README.md](docs/ai/plans/2026-12-25-120922-commit-the-prd-plans-then-add-readme-md.md)
+- Plan: [First acceptance scenario: a new match starts at 0 - 0 (stop at red)](docs/ai/plans/2026-12-25-121448-first-acceptance-scenario-a-new-match-starts-at-0-0-stop-at.md)
+- Plan: [Make the first scenario green and add JUnit tests](docs/ai/plans/2026-12-25-122010-make-the-first-scenario-green-and-add-junit-tests.md)
+- Plan: [Finish "Start a new match": the seven remaining scenarios](docs/ai/plans/2026-12-25-123316-finish-start-a-new-match-the-seven-remaining-scenarios.md)
+- Plan: [Ignore `.idea/` in git](docs/ai/plans/2026-12-25-123951-ignore-idea-in-git.md)
+- Plan: [Tidy up `ConcurrentCalls`](docs/ai/plans/2026-12-25-124145-tidy-up-concurrentcalls.md)
+- Plan: [Store matches by team, for thousands of live matches](docs/ai/plans/2026-12-25-130137-store-matches-by-team-for-thousands-of-live-matches.md)
+- Plan: [Benchmarks for 100 to 1,000,000 live matches](docs/ai/plans/2026-12-25-130522-benchmarks-for-100-to-1-000-000-live-matches.md)
+- Plan: [A data model that is fast for both starting matches and reading the summary](docs/ai/plans/2026-12-25-131451-a-data-model-that-is-fast-for-both-starting-matches-and-read.md)
+- Plan: [Refactor to option 4: map by team plus a sorted set](docs/ai/plans/2026-12-25-132824-refactor-to-option-4-map-by-team-plus-a-sorted-set.md)
 - Document: `docs/prd/ODDS and Data - JAVA Coding Task.pdf`
 - Document: `CLAUDE.md`
+- Document: `docs/prd/start-new-match.md`
+- Document: `README.md`
 <!-- ai-figures:end -->
 
 ## Prompt history
@@ -623,4 +635,584 @@ Session `2bb77baa` · Claude Code 2.1.352 · branch `develop` · 17m 18s · comp
 </details>
 
 <!-- ai-log {"date": "2026-12-25", "session": "2bb77baa", "model": "claude-opus-5-6", "tools": {"Read": 2, "Bash": 2, "ToolSearch": 1, "AskUserQuestion": 1, "Write": 6, "ExitPlanMode": 1}, "files": ["~/.claude/plans/explore-docs-prd-odds-and-data-atomic-thompson-of-2bb77baa-ba66-474d-995e-a6541605a482.md", "docs/prd/update-score.md", "docs/prd/finish-match.md", "docs/prd/get-summary.md", "docs/prd/find-team-match.md", "docs/prd/start-new-match.md"], "plans": [["Plan the five scoreboard operations in docs/prd", "docs/ai/plans/2026-12-25-120132-plan-the-five-scoreboard-operations-in-docs-prd.md"]], "docs": ["docs/prd/ODDS and Data - JAVA Coding Task.pdf", "CLAUDE.md"], "input": 357299, "output": 8895, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 12:06:05+01:00 · claude-opus-5-6 · plan mode
+
+Session `2bb77baa` · Claude Code 2.1.352 · branch `develop` · 3m 38s · completed
+
+**Prompt**
+
+> Commit the files. After that create a README.md file with assumptiones, reasons and trade-offds recently made during PRD definitions. Commit the README.md after that as a separate commit
+
+- **Plan approved:** [Commit the PRD plans, then add README.md](docs/ai/plans/2026-12-25-120922-commit-the-prd-plans-then-add-readme-md.md)
+- **Documents used:** `docs/prd/ODDS and Data - JAVA Coding Task.pdf`, `CLAUDE.md`
+- **Files changed:** `~/.claude/plans/explore-docs-prd-odds-and-data-atomic-thompson-of-2bb77baa-ba66-474d-995e-a6541605a482.md`, `README.md`
+- **Tools:** Bash ×3, Read ×2, Write ×2, ToolSearch ×1, ExitPlanMode ×1
+- **Tokens:** 333,286 input (280,155 cache read, 53,119 cache write) · 4,637 output
+- **Context:** 74,556 / 1,000,000 (7%)
+
+<details><summary>Claude's reply</summary>
+
+> Both commits are on `develop`, and nothing is pushed yet:
+>
+> 1. **`5bd0c90` "Plan the five scoreboard operations"**: the five documents in `docs/prd`, plus `AI.md` and the two saved plans in `docs/ai/plans`.
+> 2. **`bbd9c6b` "Add README with assumptions, reasoning and trade-offs"**: only `README.md`.
+>
+> The README covers seven assumptions, ten decisions with their reasons and trade-offs, and why we chose "find a team's live match" as the additional operation. It also links to each operation's document and explains how to build the project with JDK 25.
+>
+> - **Please check some of the trade-offs:** `docs/prd` didn't state one for every decision, so I worked out the missing ones. They cover exceptions, the start counter, sorting on each call, snapshots, returning data instead of text, and the lock. You may be asked to explain them in the interview.
+> - **Status line:** the README says the operations are planned but not implemented yet. Update that line as they are built.
+> - **AI log:** the logging hook will add this prompt and its plan to `AI.md` when I finish, so expect new uncommitted changes there.
+>
+> I didn't run Maven, because no code or build files changed.
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "2bb77baa", "model": "claude-opus-5-6", "tools": {"Bash": 3, "Read": 2, "ToolSearch": 1, "Write": 2, "ExitPlanMode": 1}, "files": ["~/.claude/plans/explore-docs-prd-odds-and-data-atomic-thompson-of-2bb77baa-ba66-474d-995e-a6541605a482.md", "README.md"], "plans": [["Commit the PRD plans, then add README.md", "docs/ai/plans/2026-12-25-120922-commit-the-prd-plans-then-add-readme-md.md"]], "docs": ["docs/prd/ODDS and Data - JAVA Coding Task.pdf", "CLAUDE.md"], "input": 333286, "output": 4637, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 12:10:13+01:00 · claude-opus-5-6 · auto mode
+
+Session `2bb77baa` · Claude Code 2.1.352 · branch `develop` · 8s · completed
+
+**Prompt**
+
+> Push in remote develop branch
+
+- **Documents used:** `CLAUDE.md`
+- **Tools:** Bash ×1
+- **Tokens:** 91,175 input (66,376 cache read, 24,795 cache write) · 434 output
+- **Context:** 46,147 / 1,000,000 (5%)
+
+<details><summary>Claude's reply</summary>
+
+> `develop` is pushed, and `origin/develop` now matches your local branch at `bbd9c6b`. The push added two commits:
+>
+> - `5bd0c90` "Plan the five scoreboard operations"
+> - `bbd9c6b` "Add README with assumptions, reasoning and trade-offs"
+>
+> **Not pushed:** the logging hook's latest changes are still uncommitted. These are the update to `AI.md` and the new plan file `docs/ai/plans/2026-12-25-120922-commit-the-prd-plans-then-add-readme-md.md`. The hook adds to the log after every prompt, so you could commit these together with the next piece of work.
+>
+> **Remote `main` has moved:** it went from `7a40d7d` to `86fd2ed` since the last fetch. This push didn't cause that, and I haven't looked at what changed or merged it into `develop`.
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "2bb77baa", "model": "claude-opus-5-6", "tools": {"Bash": 1}, "files": [], "plans": [], "docs": ["CLAUDE.md"], "input": 91175, "output": 434, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 12:12:46+01:00 · claude-opus-5-6 · plan mode
+
+Session `78ad56e4` · Claude Code 2.1.352 · branch `develop` · 2m 34s · completed
+
+**Prompt**
+
+> Explore the first ATDD test for the docs/prd/start-new-match.md function. See 'docs/prd/ODDS and Data - JAVA Coding Task.pdf' as a reference
+
+**User input during the work**
+
+> **Question:** How far should I take the first scenario, "A new match starts at 0 - 0", once the plan is approved?
+>
+> **Answer:** Stop at red
+
+- **Plan approved:** [First acceptance scenario: a new match starts at 0 - 0 (stop at red)](docs/ai/plans/2026-12-25-121448-first-acceptance-scenario-a-new-match-starts-at-0-0-stop-at.md)
+- **Documents used:** `docs/prd/ODDS and Data - JAVA Coding Task.pdf`, `CLAUDE.md`
+- **Files changed:** `~/.claude/plans/explore-the-first-atdd-sunny-beaver-of-78ad56e4-c9ab-4516-98bc-c502b0aeb54d.md`, `src/test/resources/features/start-new-match.feature`, `src/main/java/org/worldcup/scoreboard/Match.java`, `src/main/java/org/worldcup/scoreboard/Scoreboard.java`, `src/test/java/org/worldcup/scoreboard/steps/ScoreboardSteps.java`, `docs/prd/start-new-match.md`
+- **Tools:** Bash ×5, Write ×5, Read ×1, ToolSearch ×1, AskUserQuestion ×1, ExitPlanMode ×1, Edit ×1
+- **Tokens:** 463,102 input (406,066 cache read, 57,020 cache write) · 5,052 output
+- **Context:** 78,228 / 1,000,000 (8%)
+
+<details><summary>Claude's reply</summary>
+
+> This red is intended, so I changed nothing.
+>
+> - **What is red:** the only scenario, "A new match starts at 0 - 0". It expects Mexico 0 - 0 Canada on the scoreboard, but the summary is empty.
+> - **Why:** you chose to stop at the red step, so `startMatch` and `getSummary` in `Scoreboard` are still stubs.
+>
+> `mvn verify` will pass once the scoreboard stores started matches. When you're happy with the scenario and the API, tell me to continue and I'll implement that.
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "78ad56e4", "model": "claude-opus-5-6", "tools": {"Bash": 5, "Read": 1, "ToolSearch": 1, "AskUserQuestion": 1, "Write": 5, "ExitPlanMode": 1, "Edit": 1}, "files": ["~/.claude/plans/explore-the-first-atdd-sunny-beaver-of-78ad56e4-c9ab-4516-98bc-c502b0aeb54d.md", "src/test/resources/features/start-new-match.feature", "src/main/java/org/worldcup/scoreboard/Match.java", "src/main/java/org/worldcup/scoreboard/Scoreboard.java", "src/test/java/org/worldcup/scoreboard/steps/ScoreboardSteps.java", "docs/prd/start-new-match.md"], "plans": [["First acceptance scenario: a new match starts at 0 - 0 (stop at red)", "docs/ai/plans/2026-12-25-121448-first-acceptance-scenario-a-new-match-starts-at-0-0-stop-at.md"]], "docs": ["docs/prd/ODDS and Data - JAVA Coding Task.pdf", "CLAUDE.md"], "input": 463102, "output": 5052, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 12:19:03+01:00 · claude-opus-5-6 · plan mode
+
+Session `78ad56e4` · Claude Code 2.1.352 · branch `develop` · 1m 33s · completed
+
+**Prompt**
+
+> Implement the start-new-match plan, make sure the acceptance test is passing. Cover with JUnit also
+
+**User input during the work**
+
+> **Question:** docs/prd/start-new-match.md lists eight scenarios, and only the first ("A new match starts at 0 - 0") is written so far, currently red. How much should I implement now?
+>
+> **Answer:** Only the first scenario
+
+- **Plan approved:** [Make the first scenario green and add JUnit tests](docs/ai/plans/2026-12-25-122010-make-the-first-scenario-green-and-add-junit-tests.md)
+- **Documents used:** `CLAUDE.md`
+- **Files changed:** `~/.claude/plans/explore-the-first-atdd-sunny-beaver-of-78ad56e4-c9ab-4516-98bc-c502b0aeb54d.md`, `src/test/java/org/worldcup/scoreboard/ScoreboardTest.java`, `src/main/java/org/worldcup/scoreboard/Scoreboard.java`, `docs/prd/start-new-match.md`
+- **Tools:** Bash ×3, Write ×3, AskUserQuestion ×1, ExitPlanMode ×1, Edit ×1
+- **Tokens:** 423,369 input (412,612 cache read, 10,747 cache write) · 4,077 output
+- **Context:** 89,415 / 1,000,000 (9%)
+
+<details><summary>Claude's reply</summary>
+
+> The first scenario, "A new match starts at 0 - 0", now passes. `mvn verify` is green with 4 tests (the scenario and 3 JUnit tests), and the format check passes.
+>
+> - **Implementation:** `Scoreboard` keeps started matches in a list. `startMatch` adds a match at 0 - 0, and `getSummary` returns an unmodifiable copy, so callers can't change the scoreboard through it.
+> - **JUnit tests (`ScoreboardTest`):**
+>   - A new scoreboard has no matches.
+>   - A started match has the score 0 - 0.
+>   - A summary you already have doesn't change when another match starts, and you can't modify it.
+> - **Progress:** I ticked the scenario in `docs/prd/start-new-match.md`. The status stays "in progress".
+>
+> **Not covered yet:** `startMatch` still accepts blank names, a team playing itself and a team that is already playing. It isn't thread-safe either. The remaining seven scenarios cover these.
+>
+> Nothing is committed. An untracked `.idea/` folder has also appeared in the project. It holds IntelliJ settings, so I suggest adding it to `.gitignore` before you commit.
+>
+> The next scenario is "Several matches can be in progress at once". The current code should already pass it, so it would confirm existing behaviour rather than start red.
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "78ad56e4", "model": "claude-opus-5-6", "tools": {"Bash": 3, "AskUserQuestion": 1, "Write": 3, "ExitPlanMode": 1, "Edit": 1}, "files": ["~/.claude/plans/explore-the-first-atdd-sunny-beaver-of-78ad56e4-c9ab-4516-98bc-c502b0aeb54d.md", "src/test/java/org/worldcup/scoreboard/ScoreboardTest.java", "src/main/java/org/worldcup/scoreboard/Scoreboard.java", "docs/prd/start-new-match.md"], "plans": [["Make the first scenario green and add JUnit tests", "docs/ai/plans/2026-12-25-122010-make-the-first-scenario-green-and-add-junit-tests.md"]], "docs": ["CLAUDE.md"], "input": 423369, "output": 4077, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 12:24:03+01:00 · claude-opus-5-6 · plan mode
+
+Session `78ad56e4` · Claude Code 2.1.352 · branch `develop` · 11m 52s · completed
+
+**Prompt**
+
+> Create the other panned Cucuber tests from the 'docs/prd/start-new-match.md'
+
+**User input during the work**
+
+> **Question:** Seven scenarios in start-new-match.md are still unticked. Should I only write the Cucumber tests, or also implement the behaviour they need?
+>
+> **Answer:** Tests and code (Recommended)
+
+- **Plan approved:** [Finish "Start a new match": the seven remaining scenarios](docs/ai/plans/2026-12-25-123316-finish-start-a-new-match-the-seven-remaining-scenarios.md)
+- **Documents used:** `docs/prd/start-new-match.md`, `README.md`, `CLAUDE.md`
+- **Files changed:** `~/.claude/plans/explore-the-first-atdd-sunny-beaver-of-78ad56e4-c9ab-4516-98bc-c502b0aeb54d.md`, `src/test/java/org/worldcup/scoreboard/steps/ScoreboardSteps.java`, `src/main/java/org/worldcup/scoreboard/Scoreboard.java`, `src/test/java/org/worldcup/scoreboard/ConcurrentCalls.java`
+- **Tools:** Bash ×11, Edit ×8, Read ×5, Write ×2, AskUserQuestion ×1, ToolSearch ×1, ExitPlanMode ×1
+- **Tokens:** 802,855 input (737,576 cache read, 65,253 cache write) · 17,704 output
+- **Context:** 86,861 / 1,000,000 (9%)
+
+<details><summary>Claude's reply</summary>
+
+> "Start a new match" is done: all eight planned scenarios now pass. `mvn verify` was green in five runs in a row with 31 tests (22 Cucumber, counting each outline example, and 9 JUnit). No steps are undefined, pending or skipped.
+>
+> **What `startMatch` does now**
+> - It removes outer spaces from team names and keeps their case and inner spaces.
+> - It throws `IllegalArgumentException` for a missing or blank name, or for a team playing itself.
+> - It throws `IllegalStateException` if either team is already playing.
+> - `startMatch` and `getSummary` share one lock, so both can be called from several threads.
+>
+> **How the scenarios went**
+> - **Several matches at once:** this passed as soon as its steps existed, as expected, so it needed no new code.
+> - **Name and conflict checks:** I saw each of these scenarios fail before writing its code.
+> - **The two thread scenarios:** I wrote these together because the same lock fixes both. Without the lock, both failed in five out of five runs.
+>
+> **One weak test:** `summaryCanBeReadWhileMatchesStart` also passed without the lock. It checks that reading works while matches start, but it wouldn't catch someone removing the lock from `getSummary`.
+>
+> I also added a small test helper, `ConcurrentCalls`, which runs calls at the same moment on separate threads. The scenarios are ticked in `docs/prd/start-new-match.md`, its status is "done", and the `README.md` status line is updated.
+>
+> Nothing is committed. `.idea/` is still untracked, so I suggest adding it to `.gitignore` before you commit. The "Current work" section in `CLAUDE.md` still names this feature, so it needs changing when you start the next one, which is "Update the score".
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "78ad56e4", "model": "claude-opus-5-6", "tools": {"Read": 5, "Bash": 11, "AskUserQuestion": 1, "Write": 2, "ToolSearch": 1, "ExitPlanMode": 1, "Edit": 8}, "files": ["~/.claude/plans/explore-the-first-atdd-sunny-beaver-of-78ad56e4-c9ab-4516-98bc-c502b0aeb54d.md", "src/test/java/org/worldcup/scoreboard/steps/ScoreboardSteps.java", "src/main/java/org/worldcup/scoreboard/Scoreboard.java", "src/test/java/org/worldcup/scoreboard/ConcurrentCalls.java"], "plans": [["Finish \"Start a new match\": the seven remaining scenarios", "docs/ai/plans/2026-12-25-123316-finish-start-a-new-match-the-seven-remaining-scenarios.md"]], "docs": ["docs/prd/start-new-match.md", "README.md", "CLAUDE.md"], "input": 802855, "output": 17704, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 12:39:36+01:00 · claude-opus-5-6 · plan mode
+
+Session `78ad56e4` · Claude Code 2.1.352 · branch `develop` · source: task notification · 19s · completed
+
+**Prompt**
+
+> <task-notification>
+> <task-id>a6e8aef4b4790bf9f</task-id>
+> <output-file>/private/tmp/claude-501/-Users-omalyi-IdeaProjects-LiveFootballWorldCupScoreboard/2bb77baa-ba66-474d-995e-a6541605a482/tasks/a6e8aef4b4790bf9f.output</output-file>
+> <status>completed</status>
+> <summary>Agent "Add .idea/ to the .gitignore" finished</summary>
+> <note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+> <result>Task: add `.idea/` to `.gitignore`.
+>
+> **Not done:** plan mode was switched on after I read the file, so I made no edits. `.gitignore` is unchanged and `.idea/` is still untracked.
+>
+> The change to make is to append this to the end of `.gitignore`, after the `.DS_Store` entry and in the file's existing comment style:
+>
+> ```
+> # IntelliJ IDEA project files
+> .idea/
+> ```
+>
+> The file has no `.idea` entry yet. `git status` shows the folder as untracked, so adding the rule is enough and no `git rm --cached` is needed.</result>
+> <usage><subagent_tokens>47309</subagent_tokens><tool_uses>1</tool_uses><duration_ms>6813</duration_ms></usage>
+> </task-notification>
+
+- **Plan approved:** [Ignore `.idea/` in git](docs/ai/plans/2026-12-25-123951-ignore-idea-in-git.md)
+- **Documents used:** `CLAUDE.md`
+- **Files changed:** `~/.claude/plans/explore-the-first-atdd-sunny-beaver-of-78ad56e4-c9ab-4516-98bc-c502b0aeb54d.md`, `.gitignore`
+- **Tools:** Read ×2, ToolSearch ×1, Write ×1, ExitPlanMode ×1, Edit ×1, Bash ×1
+- **Tokens:** 252,901 input (220,368 cache read, 32,521 cache write) · 1,380 output
+- **Context:** 53,619 / 1,000,000 (5%)
+
+<details><summary>Claude's reply</summary>
+
+> `.idea/` is now in `.gitignore`, and `git status` no longer lists it. The folder itself is still on disk.
+>
+> Nothing is committed yet, including the finished "Start a new match" work.
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "78ad56e4", "model": "claude-opus-5-6", "tools": {"Read": 2, "ToolSearch": 1, "Write": 1, "ExitPlanMode": 1, "Edit": 1, "Bash": 1}, "files": ["~/.claude/plans/explore-the-first-atdd-sunny-beaver-of-78ad56e4-c9ab-4516-98bc-c502b0aeb54d.md", ".gitignore"], "plans": [["Ignore `.idea/` in git", "docs/ai/plans/2026-12-25-123951-ignore-idea-in-git.md"]], "docs": ["CLAUDE.md"], "input": 252901, "output": 1380, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 12:41:06+01:00 · claude-opus-5-6 · plan mode
+
+Session `78ad56e4` · Claude Code 2.1.352 · branch `develop` · 57s · completed
+
+**Prompt**
+
+> Update org.worldcup.scoreboard.ConcurrentCalls by:
+> 1) extracting a callable
+> 2) using try-with-resources
+
+- **Plan approved:** [Tidy up `ConcurrentCalls`](docs/ai/plans/2026-12-25-124145-tidy-up-concurrentcalls.md)
+- **Documents used:** `CLAUDE.md`
+- **Files changed:** `~/.claude/plans/explore-the-first-atdd-sunny-beaver-of-78ad56e4-c9ab-4516-98bc-c502b0aeb54d.md`, `src/test/java/org/worldcup/scoreboard/ConcurrentCalls.java`
+- **Tools:** Bash ×2, Write ×2, Read ×1, ExitPlanMode ×1
+- **Tokens:** 239,257 input (229,154 cache read, 10,095 cache write) · 3,170 output
+- **Context:** 64,029 / 1,000,000 (6%)
+
+<details><summary>Claude's reply</summary>
+
+> I've made both changes in `ConcurrentCalls`, and `mvn verify` is green with the same 31 tests.
+>
+> 1. **Extracted callable:** the nested lambda is now a private method, `startTogether(call, ready)`. It waits until every call is ready, runs its own call and returns the outcome.
+> 2. **Try-with-resources:** the thread pool is now opened in the `try` header, so the `finally` block with `shutdownNow()` is gone.
+>
+> `run` keeps its signature, so the tests that use it didn't change.
+>
+> **Timeouts behave slightly differently:** closing the pool now waits for its threads to end. A call that runs past 30 seconds is still interrupted and fails the test. However, a call that ignores the interruption, such as one stuck in a deadlock, would now hang the build. `Scoreboard` has only one lock, so it can't deadlock on its own locks today. I noted this in the Javadoc of `run`.
+>
+> Nothing is committed.
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "78ad56e4", "model": "claude-opus-5-6", "tools": {"Read": 1, "Bash": 2, "Write": 2, "ExitPlanMode": 1}, "files": ["~/.claude/plans/explore-the-first-atdd-sunny-beaver-of-78ad56e4-c9ab-4516-98bc-c502b0aeb54d.md", "src/test/java/org/worldcup/scoreboard/ConcurrentCalls.java"], "plans": [["Tidy up `ConcurrentCalls`", "docs/ai/plans/2026-12-25-124145-tidy-up-concurrentcalls.md"]], "docs": ["CLAUDE.md"], "input": 239257, "output": 3170, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 12:42:26+01:00 · claude-opus-5-6 · auto mode
+
+Session `78ad56e4` · Claude Code 2.1.352 · branch `develop` · source: task notification · 4s · completed
+
+**Prompt**
+
+> <task-notification>
+> <task-id>a16ef4707c18910f1</task-id>
+> <output-file>/private/tmp/claude-501/-Users-omalyi-IdeaProjects-LiveFootballWorldCupScoreboard/2bb77baa-ba66-474d-995e-a6541605a482/tasks/a16ef4707c18910f1.output</output-file>
+> <status>completed</status>
+> <summary>Agent "target Java 25" finished</summary>
+> <note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+> <result>Task: make the project target Java 25.
+>
+> Done: `maven.compiler.release` in `pom.xml:14` is now 25 instead of 21. `mvn clean verify` on JDK 25 is green with all 31 tests passing, and the compiled `Scoreboard` class has the Java 25 class file version (69).
+>
+> - **Effect on users of the library:** they now need Java 25 or later to run it.
+> - **Docs:** `README.md` and `CLAUDE.md` already say to build with JDK 25 and don't mention 21, so I left them alone.
+> - **Build warning:** Spotless prints a warning about a deprecated `sun.misc.Unsafe` method. It comes from the Spotless library, not this project's code.
+>
+> Nothing is committed.</result>
+> <usage><subagent_tokens>68111</subagent_tokens><tool_uses>3</tool_uses><duration_ms>14641</duration_ms></usage>
+> </task-notification>
+
+- **Documents used:** `CLAUDE.md`
+- **Tokens:** 64,810 input (63,712 cache read, 1,094 cache write) · 212 output
+- **Context:** 65,022 / 1,000,000 (7%)
+
+<details><summary>Claude's reply</summary>
+
+> The project now targets Java 25: the subtask changed `maven.compiler.release` in `pom.xml` from 21 to 25. It reports that a clean `mvn verify` on JDK 25 passed with all 31 tests.
+>
+> - **Effect on users:** anyone using the library now needs Java 25 or later.
+> - **Docs:** `README.md` and `CLAUDE.md` already say to build with JDK 25, so they didn't need changes.
+> - **Build warning:** Spotless prints a warning about a deprecated `sun.misc.Unsafe` method. It comes from Spotless, not from this project's code.
+>
+> Nothing is committed yet.
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "78ad56e4", "model": "claude-opus-5-6", "tools": {}, "files": [], "plans": [], "docs": ["CLAUDE.md"], "input": 64810, "output": 212, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 12:42:59+01:00 · claude-opus-5-6 · auto mode
+
+Session `78ad56e4` · Claude Code 2.1.352 · branch `develop` · 8s · completed
+
+**Prompt**
+
+> Re-run all tests with Java 25 (the target version)
+
+- **Documents used:** `CLAUDE.md`
+- **Tools:** Bash ×1
+- **Tokens:** 95,682 input (66,681 cache read, 28,997 cache write) · 387 output
+- **Context:** 50,194 / 1,000,000 (5%)
+
+<details><summary>Claude's reply</summary>
+
+> All 31 tests pass on Java 25: 22 Cucumber scenario runs and 9 JUnit tests, with no failures, errors or skips.
+>
+> I ran a clean `mvn verify` on JDK 25.0.5 (Corretto), so everything was recompiled first. The compiled `Scoreboard` class is version 69, which is Java 25, and the formatting check passed too.
+>
+> The only warning is the `sun.misc.Unsafe` one, which comes from Spotless and not from this project's code.
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "78ad56e4", "model": "claude-opus-5-6", "tools": {"Bash": 1}, "files": [], "plans": [], "docs": ["CLAUDE.md"], "input": 95682, "output": 387, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 12:50:00+01:00 · claude-opus-5-6 · plan mode
+
+Session `78ad56e4` · Claude Code 2.1.352 · branch `develop` · 13m 18s · completed
+
+**Prompt**
+
+> Explore other data types/models that could be used as org.worldcup.scoreboard.Scoreboard#matches
+> List pros, cons, trade-offs
+
+**User input during the work**
+
+> **Question:** Which data structure should Scoreboard#matches use for the remaining operations (update, finish, ordered summary, find a team's match)?
+>
+> **Answer:** The Scorebord must support thousands of live matches. What is the best option? Shown performance of each type in the table
+
+- **Plan approved:** [Store matches by team, for thousands of live matches](docs/ai/plans/2026-12-25-130137-store-matches-by-team-for-thousands-of-live-matches.md)
+- **Documents used:** `CLAUDE.md`
+- **Files changed:** `~/.claude/plans/explore-the-first-atdd-sunny-beaver-of-78ad56e4-c9ab-4516-98bc-c502b0aeb54d.md`, `src/main/java/org/worldcup/scoreboard/Scoreboard.java`, `README.md`, `docs/prd/get-summary.md`, `docs/prd/start-new-match.md`, `/private/tmp/claude-501/s/437858836574/scratchpad/bench/Bench.java`
+- **Tools:** Read ×5, Edit ×5, Bash ×4, Write ×3, ToolSearch ×1, AskUserQuestion ×1, ExitPlanMode ×1
+- **Tokens:** 502,622 input (447,698 cache read, 54,906 cache write) · 10,491 output
+- **Context:** 76,588 / 1,000,000 (8%)
+
+<details><summary>Claude's reply</summary>
+
+> `Scoreboard` now stores matches in a `LinkedHashMap` by team name, so starting a match takes the same time however many are live. The catch is that reading the summary got slower. All 31 tests and the format check pass on Java 25, and the public API is unchanged.
+>
+> I measured the old and new versions with a throwaway benchmark on this machine. A second run gave nearly the same numbers.
+>
+> | Live matches | Operation | `ArrayList` (old) | Map by team (new) |
+> |---|---|---|---|
+> | 1,000 | Start one match | 5.5 µs | 0.16 µs |
+> | 10,000 | Start one match | 53 µs | 0.16 µs |
+> | 1,000 | Read the summary | 0.001 ms | 0.04 ms |
+> | 10,000 | Read the summary | 0.017 ms | 0.5 ms |
+>
+> - **Slower summary:** each match is stored twice, so the summary has to remove duplicates, and it holds the lock while doing so. The plan's table didn't show this, because both versions scale the same way there. About 0.5 ms for 10,000 matches seems acceptable to me unless summaries are read very often.
+> - **When to revisit it:** the "Get a summary" feature is the natural time, because sorting will add to the cost of reading. The duplicate removal could then move outside the lock, along with the sorting.
+> - **Not measured:** update, finish and find don't exist yet, so their speed is still only expected from how a map works.
+> - **Rare letters:** team names are now compared in lower case, which can treat a few unusual letters, such as the Turkish "İ", differently than before.
+>
+> I also updated `README.md`, `get-summary.md` and `start-new-match.md`: they now assume thousands of live matches, explain the map, and no longer mention a start counter. Nothing is committed.
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "78ad56e4", "model": "claude-opus-5-6", "tools": {"Bash": 4, "ToolSearch": 1, "AskUserQuestion": 1, "Read": 5, "Write": 3, "ExitPlanMode": 1, "Edit": 5}, "files": ["~/.claude/plans/explore-the-first-atdd-sunny-beaver-of-78ad56e4-c9ab-4516-98bc-c502b0aeb54d.md", "src/main/java/org/worldcup/scoreboard/Scoreboard.java", "README.md", "docs/prd/get-summary.md", "docs/prd/start-new-match.md", "/private/tmp/claude-501/s/437858836574/scratchpad/bench/Bench.java"], "plans": [["Store matches by team, for thousands of live matches", "docs/ai/plans/2026-12-25-130137-store-matches-by-team-for-thousands-of-live-matches.md"]], "docs": ["CLAUDE.md"], "input": 502622, "output": 10491, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 13:04:39+01:00 · claude-opus-5-6 · plan mode
+
+Session `78ad56e4` · Claude Code 2.1.352 · branch `develop` · 4m 23s · completed
+
+**Prompt**
+
+> Add benchmark tests for 100, 1k, 10k, 100k and 1mil live matches
+
+- **Plan approved:** [Benchmarks for 100 to 1,000,000 live matches](docs/ai/plans/2026-12-25-130522-benchmarks-for-100-to-1-000-000-live-matches.md)
+- **Documents used:** `README.md`, `CLAUDE.md`
+- **Files changed:** `~/.claude/plans/explore-the-first-atdd-sunny-beaver-of-78ad56e4-c9ab-4516-98bc-c502b0aeb54d.md`, `src/test/java/org/worldcup/scoreboard/ScoreboardBenchmark.java`
+- **Tools:** Bash ×5, Read ×4, Write ×2, ToolSearch ×1, ExitPlanMode ×1
+- **Tokens:** 446,632 input (396,889 cache read, 49,727 cache write) · 7,652 output
+- **Context:** 71,491 / 1,000,000 (7%)
+
+<details><summary>Claude's reply</summary>
+
+> The project now has JMH benchmarks for 100 to 1,000,000 live matches. They show that starting a match stays fast at every size, but reading the summary becomes slow at 100,000 matches and above.
+>
+> Average times on your M1 Pro with JDK 25 and a 4 GB heap:
+>
+> | Live matches | Start one match | Get a summary | Summary time per match |
+> |---:|---:|---:|---:|
+> | 100 | 0.11 µs | 0.003 ms | 29 ns |
+> | 1,000 | 0.14 µs | 0.036 ms | 36 ns |
+> | 10,000 | 0.13 µs | 0.45 ms | 45 ns |
+> | 100,000 | 0.26 µs | 15 ms | 148 ns |
+> | 1,000,000 | 0.29 µs | 380 ms | 380 ns |
+>
+> - **Thousands of matches:** both operations are fast, and the results at 1,000 and 10,000 agree with my earlier throwaway benchmark.
+> - **100,000 and more:** the summary slows down faster than the number of matches grows. It holds the lock the whole time, so at a million matches every other operation can wait about 0.4 s. The likely causes are removing duplicates and memory use, but I haven't profiled it.
+> - **Precision:** the start time is the average while filling an empty scoreboard to that size. JMH's error margin is within about 6% up to 10,000 matches, and 7–16% above that.
+>
+> To run them yourself, with `JAVA_HOME` pointing to JDK 25 (about three minutes):
+>
+> ```shell
+> mvn test-compile exec:exec
+> ```
+>
+> The benchmarks are in `ScoreboardBenchmark.java` and are not part of `mvn verify`, which still passes with the same 31 tests. JMH is a test-only dependency, so users of the library don't get it. It prints some `sun.misc.Unsafe` warnings on JDK 25, which didn't affect the run. The README has a new "Performance" section with the command and results.
+>
+> I didn't change `Scoreboard`, and nothing is committed. If 100,000 or more live matches is a real target, I'd remove the duplicate check from the summary when we build "Get a summary", then compare against these numbers.
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "78ad56e4", "model": "claude-opus-5-6", "tools": {"Read": 4, "Bash": 5, "ToolSearch": 1, "Write": 2, "ExitPlanMode": 1}, "files": ["~/.claude/plans/explore-the-first-atdd-sunny-beaver-of-78ad56e4-c9ab-4516-98bc-c502b0aeb54d.md", "src/test/java/org/worldcup/scoreboard/ScoreboardBenchmark.java"], "plans": [["Benchmarks for 100 to 1,000,000 live matches", "docs/ai/plans/2026-12-25-130522-benchmarks-for-100-to-1-000-000-live-matches.md"]], "docs": ["README.md", "CLAUDE.md"], "input": 446632, "output": 7652, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 13:11:02+01:00 · claude-opus-5-6 · plan mode
+
+Session `78ad56e4` · Claude Code 2.1.352 · branch `develop` · 16s · interrupted
+
+**Prompt**
+
+> Explore other options for the data model that would be optional for both start new match and read summary in the specified scale (up to 1 million live matches)
+
+- **Documents used:** `CLAUDE.md`
+
+<!-- ai-log {"date": "2026-12-25", "session": "78ad56e4", "model": "claude-opus-5-6", "tools": {}, "files": [], "plans": [], "docs": ["CLAUDE.md"], "input": 0, "output": 0, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 13:11:25+01:00 · claude-opus-5-6 · plan mode
+
+Session `78ad56e4` · Claude Code 2.1.352 · branch `develop` · 3m 44s · completed
+
+**Prompt**
+
+> Explore other options for the data model that would be optimal for both start new match and read summary in the specified scale (up to 1 million live matches)
+
+- **Plan approved:** [A data model that is fast for both starting matches and reading the summary](docs/ai/plans/2026-12-25-131451-a-data-model-that-is-fast-for-both-starting-matches-and-read.md)
+- **Documents used:** `CLAUDE.md`
+- **Files changed:** `~/.claude/plans/explore-the-first-atdd-sunny-beaver-of-78ad56e4-c9ab-4516-98bc-c502b0aeb54d.md`
+- **Tools:** Write ×1, ExitPlanMode ×1, Bash ×1
+- **Tokens:** 240,087 input (227,101 cache read, 12,980 cache write) · 6,663 output
+- **Context:** 84,571 / 1,000,000 (8%)
+
+<details><summary>Claude's reply</summary>
+
+> The comparison of the four models is running in the background (60 combinations, probably 10 to 15 minutes). I'm leaving the project untouched until it finishes, so nothing else affects the times. If option 3 is clearly the best, I'll go on with the refactoring; if not, I'll show you the numbers first.
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "78ad56e4", "model": "claude-opus-5-6", "tools": {"Write": 1, "ExitPlanMode": 1, "Bash": 1}, "files": ["~/.claude/plans/explore-the-first-atdd-sunny-beaver-of-78ad56e4-c9ab-4516-98bc-c502b0aeb54d.md"], "plans": [["A data model that is fast for both starting matches and reading the summary", "docs/ai/plans/2026-12-25-131451-a-data-model-that-is-fast-for-both-starting-matches-and-read.md"]], "docs": ["CLAUDE.md"], "input": 240087, "output": 6663, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 13:23:44+01:00 · claude-opus-5-6 · auto mode
+
+Session `78ad56e4` · Claude Code 2.1.352 · branch `develop` · source: task notification · 17s · completed
+
+**Prompt**
+
+> <task-notification>
+> <task-id>biywvavvw</task-id>
+> <tool-use-id>toolu_019r2uoLVyPdRXXqAf3hRp17</tool-use-id>
+> <output-file>/private/tmp/claude-501/-Users-omalyi-IdeaProjects-LiveFootballWorldCupScoreboard/2bb77baa-ba66-474d-995e-a6541605a482/tasks/biywvavvw.output</output-file>
+> <status>completed</status>
+> <summary>Background command "Write and run a throwaway benchmark of four data models" completed (exit code 0)</summary>
+> </task-notification>
+
+- **Documents used:** `CLAUDE.md`
+- **Tools:** Bash ×1
+- **Tokens:** 173,683 input (169,523 cache read, 4,154 cache write) · 2,014 output
+- **Context:** 90,537 / 1,000,000 (9%)
+
+<details><summary>Claude's reply</summary>
+
+> I stopped before changing the project, because option 3 isn't clearly the best. **It wins today's unsorted summary, but option 4 (map by team + `TreeSet`) wins the sorted summary that the PRD requires.** I expected keeping matches sorted to save little, and the measurements show that was wrong.
+>
+> | Live matches | Model | Start one match | Unsorted summary | Sorted summary |
+> |---:|---|---:|---:|---:|
+> | 10,000 | 1. Map by team (current) | 0.14 µs | 0.44 ms | 0.98 ms |
+> | | 2. Same map, skip by key | 0.15 µs | 0.24 ms | 0.76 ms |
+> | | 3. List + set | 0.17 µs | **0.012 ms** | 0.51 ms |
+> | | 4. Map + `TreeSet` | 0.25 µs | 0.08 ms | **0.08 ms** |
+> | 100,000 | 1. Map by team (current) | 0.28 µs | 13 ms | 20 ms |
+> | | 2. Same map, skip by key | 0.27 µs | 2.6 ms | 9.6 ms |
+> | | 3. List + set | 0.25 µs | **0.12 ms** | 5.7 ms |
+> | | 4. Map + `TreeSet` | 0.36 µs | 1.2 ms | **1.2 ms** |
+> | 1,000,000 | 1. Map by team (current) | 0.31 µs | 173 ms | 255 ms |
+> | | 2. Same map, skip by key | 0.30 µs | 26 ms | 117 ms |
+> | | 3. List + set | 0.27 µs | **9 ms** | 70 ms |
+> | | 4. Map + `TreeSet` | 0.44 µs | 36 ms | **36 ms** |
+>
+> Option 4 also has the fastest sorted summary at 100 and 1,000 matches. Some results are noisy, mostly at 1,000,000: option 3's 9 ms has an error margin larger than the value itself.
+>
+> **I recommend option 4:**
+> - **Sorted summary:** it is about 2 to 6 times faster than option 3, depending on size.
+> - **Starting a match:** it costs at most about 0.2 µs more per match.
+> - **Lock time:** this is its main drawback. It holds the lock for the whole read (36 ms at 1,000,000), while option 3 holds it only for the copy (about 9 ms) and sorts afterwards.
+> - **Not measured:** score updates. Each one must remove the match from the tree and insert it again, so they will be slower than with option 3.
+>
+> Option 3 is the better choice if short lock times or very frequent updates matter more to you than the total time to read a summary.
+>
+> Option 4 also sorts the summary, which is new behaviour, so `CLAUDE.md` requires failing scenarios first. I'd therefore build it as part of "Get a summary" and measure updates before settling on it. Switching to option 3 now would probably be thrown away then. Until that feature is built, `Scoreboard` stays as it is.
+>
+> Should I plan the "Get a summary" feature next, using the map by team plus `TreeSet`, and leave `Scoreboard` unchanged until then?
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "78ad56e4", "model": "claude-opus-5-6", "tools": {"Bash": 1}, "files": [], "plans": [], "docs": ["CLAUDE.md"], "input": 173683, "output": 2014, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 13:27:39+01:00 · claude-opus-5-6 · plan mode
+
+Session `78ad56e4` · Claude Code 2.1.352 · branch `develop` · 4m 24s · completed
+
+**Prompt**
+
+> Refactor to use option 4
+
+- **Plan approved:** [Refactor to option 4: map by team plus a sorted set](docs/ai/plans/2026-12-25-132824-refactor-to-option-4-map-by-team-plus-a-sorted-set.md)
+- **Documents used:** `CLAUDE.md`
+- **Files changed:** `~/.claude/plans/explore-the-first-atdd-sunny-beaver-of-78ad56e4-c9ab-4516-98bc-c502b0aeb54d.md`, `src/main/java/org/worldcup/scoreboard/Scoreboard.java`
+- **Tools:** Bash ×3, Write ×2, ExitPlanMode ×1
+- **Tokens:** 501,927 input (485,806 cache read, 16,111 cache write) · 6,380 output
+- **Context:** 107,290 / 1,000,000 (11%)
+
+<details><summary>Claude's reply</summary>
+
+> `Scoreboard` now uses option 4: a map by team plus a `TreeSet` that keeps matches in the PRD's summary order. The summary is 5 to 19 times faster than before, but starting a match takes 1.4 to 2 times as long. All 31 tests and the format check pass on JDK 25.
+>
+> | Live matches | Start before | Start now | Summary before | Summary now |
+> |---:|---:|---:|---:|---:|
+> | 100 | 0.11 µs | 0.16 µs | 0.003 ms | 0.0005 ms |
+> | 1,000 | 0.14 µs | 0.20 µs | 0.036 ms | 0.005 ms |
+> | 10,000 | 0.13 µs | 0.27 µs | 0.45 ms | 0.055 ms |
+> | 100,000 | 0.26 µs | 0.37 µs | 15 ms | 0.79 ms |
+> | 1,000,000 | 0.29 µs | 0.44 µs | 380 ms | 76 ms |
+>
+> The old summary was unsorted, while the new one is already in order.
+>
+> - **Slower than the prototype at 1,000,000:** the summary takes 76 ms, not the 36 ms I quoted in the plan. At every other size it is as fast as the prototype or faster. I haven't found the cause. Other operations wait during those 76 ms, because the summary holds the lock.
+> - **Order not promised yet:** the newest match now comes first, but the documentation of `getSummary()` still says "in no particular order". Sorting by total score is in the code but untested, because scores can't change yet. The scenarios for "Get a summary" will cover both.
+> - **Score updates:** each one will have to move the match within the sorted set. I haven't measured that cost, so "Update the score" should get its own benchmark.
+>
+> I updated the decisions in `README.md`, `get-summary.md` and `start-new-match.md`, and the times in the README. Nothing is committed.
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "78ad56e4", "model": "claude-opus-5-6", "tools": {"Bash": 3, "Write": 2, "ExitPlanMode": 1}, "files": ["~/.claude/plans/explore-the-first-atdd-sunny-beaver-of-78ad56e4-c9ab-4516-98bc-c502b0aeb54d.md", "src/main/java/org/worldcup/scoreboard/Scoreboard.java"], "plans": [["Refactor to option 4: map by team plus a sorted set", "docs/ai/plans/2026-12-25-132824-refactor-to-option-4-map-by-team-plus-a-sorted-set.md"]], "docs": ["CLAUDE.md"], "input": 501927, "output": 6380, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-25 13:34:20+01:00 · claude-opus-5-6 · auto mode
+
+Session `78ad56e4` · Claude Code 2.1.352 · branch `develop` · 22s · completed
+
+**Prompt**
+
+> /ai-summary
+
+- **Documents used:** `CLAUDE.md`
+- **Tools:** Bash ×6, Read ×1
+- **Tokens:** 621,539 input (547,599 cache read, 73,930 cache write) · 2,564 output
+- **Context:** 181,877 / 1,000,000 (18%)
+
+<details><summary>Claude's reply</summary>
+
+> I've replaced the summary in `AI.md`, and a comparison with the old file shows that nothing else changed:
+>
+> > Claude Code with the Claude Opus 5.6 model is the only AI tool recorded in this log. It set up the project (Maven, Cucumber, `CLAUDE.md`, git, and hooks that keep this log, enforce scenario-first development, format Java code and run `mvn verify`), wrote the planning documents and `README.md`, and built the first operation, "Start a new match", with its tests and benchmarks; the other operations are planned but not built. The user set the ATDD/BDD approach, the stack and the formatter, and approved a plan before most changes, once declining it first to see the logging script. The user also made the main product decisions, often by accepting Claude's recommendation: teams identify a match, a score update sends both totals and may lower them, the library is thread-safe, and the additional operation finds a team's live match. They limited the first scenario to a failing test before allowing the code, and later required support for thousands of live matches and benchmarks up to a million. Claude reported that all Cucumber and JUnit tests and the format check pass on Java 25, that both thread scenarios failed when the lock was left out, and that one JUnit test for reading during starts would not notice a missing lock; the log does not record a separate code review or test run by the user. The way matches are stored changed most: a list became a map by team name, then a planned list with a set was dropped because measurements contradicted Claude's expectation, and the user chose a map with a sorted set, which makes the summary faster but starting a match slower. Sorting by total score is already in the code but not tested yet, because scores cannot be updated.
+>
+> - **Your own checks:** if you reviewed the code or ran the tests yourself, tell me and I'll correct the sentence that says the log doesn't record it.
+> - **Run it again later:** the summary covers only the first operation, so run `/ai-summary` again when the others are built.
+>
+> Is this summary accurate, and did you use any other AI tools that should be added?
+
+</details>
+
+<!-- ai-log {"date": "2026-12-25", "session": "78ad56e4", "model": "claude-opus-5-6", "tools": {"Bash": 6, "Read": 1}, "files": [], "plans": [], "docs": ["CLAUDE.md"], "input": 621539, "output": 2564, "agent_input": 0, "agent_output": 0} -->
 
