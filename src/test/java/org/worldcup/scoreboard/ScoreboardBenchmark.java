@@ -23,7 +23,7 @@ import org.worldcup.scoreboard.model.Match;
 @Measurement(iterations = 5, time = 1)
 @Fork(
         value = 2,
-        jvmArgs = {"-Xms4g", "-Xmx4g"})
+        jvmArgs = {"-Xms4g", "-Xmx4g", "-XX:+UseG1GC"})
 public class ScoreboardBenchmark {
 
     @Param({"100", "1000", "10000", "100000", "1000000"})

@@ -2,7 +2,7 @@
 
 ## Current work
 
-Building feature 'Find a team's live match'. Read `docs/prd/ODDS and Data - JAVA Coding Task.pdf` before planning or changing related code. Progress: `docs/prd/find-team-match.md`
+All five operations are built, and the final performance test is done. Read `docs/prd/ODDS and Data - JAVA Coding Task.pdf` before planning or changing related code. Latest work: `docs/prd/performance-test.md`
 
 ## Stack
 
