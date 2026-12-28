@@ -26,6 +26,7 @@ public class ScoreboardSteps {
 
     private Scoreboard scoreboard;
     private RuntimeException rejection;
+    private Match finishedMatch;
 
     private final List<Match> startedMatches = new ArrayList<>();
     private List<Optional<RuntimeException>> outcomes;
@@ -61,6 +62,11 @@ public class ScoreboardSteps {
         scoreboard.updateScore(homeTeam, awayTeam, homeScore, awayScore);
     }
 
+    @Given("the match between home team {string} and away team {string} is finished")
+    public void theMatchIsFinished(String homeTeam, String awayTeam) {
+        scoreboard.finishMatch(homeTeam, awayTeam);
+    }
+
     @When("I start a match between home team {team} and away team {team}")
     public void iStartAMatch(String homeTeam, String awayTeam) {
         scoreboard.startMatch(homeTeam, awayTeam);
@@ -89,12 +95,31 @@ public class ScoreboardSteps {
         }
     }
 
-    @Then("the match/update is rejected as invalid input")
+    @When("I finish the match between home team {team} and away team {team}")
+    public void iFinishTheMatch(String homeTeam, String awayTeam) {
+        finishedMatch = scoreboard.finishMatch(homeTeam, awayTeam);
+    }
+
+    @When("I try to finish the match between home team {team} and away team {team}")
+    public void iTryToFinishTheMatch(String homeTeam, String awayTeam) {
+        try {
+            scoreboard.finishMatch(homeTeam, awayTeam);
+        } catch (RuntimeException e) {
+            rejection = e;
+        }
+    }
+
+    @Then("the final score is {string} {int} - {int} {string}")
+    public void theFinalScoreIs(String homeTeam, int homeScore, int awayScore, String awayTeam) {
+        assertEquals(new Match(homeTeam, awayTeam, homeScore, awayScore), finishedMatch);
+    }
+
+    @Then("the match/update/finish is rejected as invalid input")
     public void isRejectedAsInvalidInput() {
         assertInstanceOf(IllegalArgumentException.class, rejection);
     }
 
-    @Then("the match/update is rejected as a conflict")
+    @Then("the match/update/finish is rejected as a conflict")
     public void isRejectedAsAConflict() {
         assertInstanceOf(IllegalStateException.class, rejection);
     }
@@ -154,6 +179,11 @@ public class ScoreboardSteps {
                 .toList();
     }
 
+    @Given("a match in progress on each scoreboard between home team {string} and away team {string}")
+    public void aMatchInProgressOnEachScoreboard(String homeTeam, String awayTeam) {
+        scoreboards.forEach(board -> board.startMatch(homeTeam, awayTeam));
+    }
+
     @When(
             "{int} threads start a match between home team {string} and away team {string} on each scoreboard at the same time")
     public void threadsStartTheSameMatch(int threads, String homeTeam, String awayTeam) throws Exception {
@@ -163,15 +193,24 @@ public class ScoreboardSteps {
         }
     }
 
-    @Then("exactly one start succeeds on each scoreboard")
-    public void exactlyOneStartSucceeds() {
-        for (List<Optional<RuntimeException>> results : outcomesPerScoreboard) {
-            assertEquals(1, results.stream().filter(Optional::isEmpty).count(), "Number of successful starts");
+    @When(
+            "{int} threads finish the match between home team {string} and away team {string} on each scoreboard at the same time")
+    public void threadsFinishTheSameMatch(int threads, String homeTeam, String awayTeam) throws Exception {
+        for (Scoreboard board : scoreboards) {
+            Runnable finish = () -> board.finishMatch(homeTeam, awayTeam);
+            outcomesPerScoreboard.add(ConcurrentCalls.run(Collections.nCopies(threads, finish)));
         }
     }
 
-    @Then("every other start is rejected as a conflict")
-    public void everyOtherStartIsRejectedAsAConflict() {
+    @Then("exactly one start/finish succeeds on each scoreboard")
+    public void exactlyOneCallSucceeds() {
+        for (List<Optional<RuntimeException>> results : outcomesPerScoreboard) {
+            assertEquals(1, results.stream().filter(Optional::isEmpty).count(), "Number of successful calls");
+        }
+    }
+
+    @Then("every other start/finish is rejected as a conflict")
+    public void everyOtherCallIsRejectedAsAConflict() {
         outcomesPerScoreboard.stream()
                 .flatMap(List::stream)
                 .flatMap(Optional::stream)
@@ -182,6 +221,11 @@ public class ScoreboardSteps {
     public void eachScoreboardShows(String homeTeam, int homeScore, int awayScore, String awayTeam) {
         List<Match> expected = List.of(new Match(homeTeam, awayTeam, homeScore, awayScore));
         scoreboards.forEach(board -> assertEquals(expected, board.getSummary()));
+    }
+
+    @Then("each scoreboard shows no matches")
+    public void eachScoreboardShowsNoMatches() {
+        scoreboards.forEach(board -> assertEquals(List.of(), board.getSummary()));
     }
 
     /** Compares sizes too, so that a duplicate match is not missed. */
