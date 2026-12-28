@@ -27,6 +27,7 @@ Optional<Match> findMatch(String team)
 | Rejected input | Exception |
 |---|---|
 | Missing or blank team name | `IllegalArgumentException` |
+| Team name with anything but English letters and spaces | `IllegalArgumentException` |
 
 ## Decisions
 
@@ -41,6 +42,7 @@ Optional<Match> findMatch(String team)
 - [ ] Finds nothing when the team is not playing
 - [ ] Finds nothing after the match is finished
 - [ ] Rejected: missing or blank team name (outline)
+- [ ] Rejected: team name with anything but English letters and spaces (outline)
 
 ## Required by the PRD
 

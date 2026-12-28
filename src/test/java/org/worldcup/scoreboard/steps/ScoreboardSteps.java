@@ -13,16 +13,14 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.worldcup.scoreboard.ConcurrentCalls;
 import org.worldcup.scoreboard.InMemoryScoreboard;
 import org.worldcup.scoreboard.Scoreboard;
+import org.worldcup.scoreboard.TeamNumbers;
 import org.worldcup.scoreboard.model.Match;
 
 public class ScoreboardSteps {
-
-    private static final Pattern CHARACTER_CODE = Pattern.compile("\\\\u([0-9A-F]{4})");
 
     private Scoreboard scoreboard;
     private RuntimeException rejection;
@@ -34,16 +32,10 @@ public class ScoreboardSteps {
     private List<Scoreboard> scoreboards;
     private final List<List<Optional<RuntimeException>>> outcomesPerScoreboard = new ArrayList<>();
 
-    /**
-     * A quoted team name, or the word {@code missing} for no name at all. A backslash, {@code u} and four hex digits
-     * stand for the character with that code.
-     */
+    /** A quoted team name, or the word {@code missing} for no name at all. */
     @ParameterType("\"([^\"]*)\"|missing")
     public String team(String name) {
-        if (name == null) {
-            return null;
-        }
-        return CHARACTER_CODE.matcher(name).replaceAll(code -> Character.toString(Integer.parseInt(code.group(1), 16)));
+        return name;
     }
 
     @Given("an empty scoreboard")
@@ -152,7 +144,7 @@ public class ScoreboardSteps {
         for (int thread = 0; thread < threads; thread++) {
             List<Match> matches = new ArrayList<>();
             for (int i = 0; i < matchesPerThread; i++) {
-                String id = thread + "-" + i;
+                String id = TeamNumbers.inLetters(thread * matchesPerThread + i);
                 matches.add(new Match("Home " + id, "Away " + id, 0, 0));
             }
             startedMatches.addAll(matches);

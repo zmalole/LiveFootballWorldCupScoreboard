@@ -3,13 +3,17 @@ package org.worldcup.scoreboard;
 import java.util.List;
 import org.worldcup.scoreboard.model.Match;
 
-/** Keeps the scores of the matches in progress. Implementations must be safe to use from several threads at once. */
+/**
+ * Keeps the scores of the matches in progress. Implementations must be safe to use from several threads at once.
+ *
+ * <p>A team name is valid if it is not blank and contains only English letters and spaces.
+ */
 public interface Scoreboard {
 
     /**
      * Adds a match between the two teams with the score 0 - 0. Outer spaces around the names are removed.
      *
-     * @throws IllegalArgumentException if a name is missing or blank, or both name the same team, ignoring case
+     * @throws IllegalArgumentException if a name is missing or not valid, or both name the same team, ignoring case
      * @throws IllegalStateException if either team is already in a match in progress
      */
     void startMatch(String homeTeam, String awayTeam);
@@ -18,7 +22,7 @@ public interface Scoreboard {
      * Replaces the score of a match in progress. Both scores are totals, and they can be lower than before, for example
      * when a goal is disallowed.
      *
-     * @throws IllegalArgumentException if a name is missing or blank, or a score is negative
+     * @throws IllegalArgumentException if a name is missing or not valid, or a score is negative
      * @throws IllegalStateException if these teams are not in a match in progress as this home and away team
      */
     void updateScore(String homeTeam, String awayTeam, int homeScore, int awayScore);
@@ -27,7 +31,7 @@ public interface Scoreboard {
      * Removes a match in progress and returns it with its final score. The scoreboard does not keep it, and both teams
      * can start another match.
      *
-     * @throws IllegalArgumentException if a name is missing or blank
+     * @throws IllegalArgumentException if a name is missing or not valid
      * @throws IllegalStateException if these teams are not in a match in progress as this home and away team
      */
     Match finishMatch(String homeTeam, String awayTeam);

@@ -54,20 +54,31 @@ Feature: Update the score
       | missing   | "Canada"  |
       | "   "     | "Canada"  |
       | "Mexico"  | missing   |
-      | "Mexico"  | "\u00A0"  |
+      | "Mexico"  | "   "     |
 
-  # \u0307 is a combining dot above and \u0327 a combining cedilla. Each joins the letter before it.
-  Scenario Outline: A match is recognised in another spelling of its team names
+  Scenario Outline: An update with a team name that contains other characters than English letters and spaces is rejected
     Given an empty scoreboard
-    And a match in progress between home team "Türkiye" and away team "Curaçao"
-    When I update the score to <home team> 2 - 1 <away team>
-    Then the scoreboard shows "Türkiye" 2 - 1 "Curaçao"
+    And a match in progress with the score "Mexico" 0 - 5 "Canada"
+    When I try to update the score to <home team> 3 - 1 <away team>
+    Then the update is rejected as invalid input
+    And the scoreboard shows "Mexico" 0 - 5 "Canada"
 
     Examples:
-      | home team       | away team       |
-      | "TÜRKİYE"       | "curaçao"       |
-      | "  Türkiye "    | "\u00A0Curaçao" |
-      | "TÜRKI\u0307YE" | "Curac\u0327ao" |
+      | home team | away team |
+      | "Türkiye" | "Canada"  |
+      | "Mexico"  | "Türkiye" |
+
+  Scenario Outline: A match is recognised in another spelling of its team names
+    Given an empty scoreboard
+    And a match in progress between home team "Mexico" and away team "Canada"
+    When I update the score to <home team> 2 - 1 <away team>
+    Then the scoreboard shows "Mexico" 2 - 1 "Canada"
+
+    Examples:
+      | home team   | away team  |
+      | "MEXICO"    | "canada"   |
+      | "  Mexico " | " Canada"  |
+      | " mexico"   | "CANADA  " |
 
   Scenario Outline: An update with a negative score is rejected
     Given an empty scoreboard

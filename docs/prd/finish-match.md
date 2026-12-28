@@ -19,6 +19,7 @@ Match finishMatch(String homeTeam, String awayTeam)
 | Rejected input | Exception |
 |---|---|
 | Missing or blank team name | `IllegalArgumentException` |
+| Team name with anything but English letters and spaces | `IllegalArgumentException` |
 | Match not in progress | `IllegalStateException` |
 
 ## Decisions
@@ -37,5 +38,6 @@ Match finishMatch(String homeTeam, String awayTeam)
 - [x] Rejected: match already finished
 - [x] Rejected: updating the score of a finished match
 - [x] Rejected: missing or blank home or away name (outline)
-- [x] Team names match regardless of case, outer spaces and how accented letters are stored (outline)
+- [x] Rejected: home or away name with anything but English letters and spaces (outline)
+- [x] Team names match regardless of case and outer spaces (outline)
 - [x] When the same match is finished from several threads, exactly one finish succeeds

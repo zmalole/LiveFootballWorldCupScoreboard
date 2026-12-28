@@ -38,8 +38,8 @@ public class ScoreboardBenchmark {
         homeTeams = new String[liveMatches];
         awayTeams = new String[liveMatches];
         for (int i = 0; i < liveMatches; i++) {
-            homeTeams[i] = "Home " + i;
-            awayTeams[i] = "Away " + i;
+            homeTeams[i] = "Home " + TeamNumbers.inLetters(i);
+            awayTeams[i] = "Away " + TeamNumbers.inLetters(i);
         }
         scoreboard = startAllMatches();
     }

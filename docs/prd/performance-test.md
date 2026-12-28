@@ -67,6 +67,37 @@ Measured on 2026-12-25 on the same machine, after team names began to match rega
 - Starting a match takes about 20 to 50% longer than in the baseline, because preparing a name for comparison does more work.
 - The code of the summary did not change, but its times did. At 1,000,000 matches, a run shortly before this one gave 57 ms. The cause was not investigated; the memory state described below is a likely one.
 
+## After simplifying team names
+
+Measured on 2026-12-28 on the same machine, after team names were assumed to contain only English letters. The previous code was measured again just before, for a fair comparison:
+
+| Live matches | Start one match, before | Start one match, after | Get a summary, after |
+|---:|---:|---:|---:|
+| 100 | 0.23 ± 0.001 µs | 0.11 ± 0.01 µs | 0.0005 ms |
+| 1,000 | 0.28 ± 0.03 µs | 0.15 ± 0.01 µs | 0.007 ms |
+| 10,000 | 0.32 ± 0.005 µs | 0.19 ± 0.004 µs | 0.074 ± 0.016 ms |
+| 100,000 | 0.53 ± 0.07 µs | 0.31 ± 0.02 µs | 1.0 ± 0.15 ms |
+| 1,000,000 | 0.59 ± 0.04 µs | 0.35 ± 0.05 µs | 21 ± 13 ms |
+
+- Starting a match takes about 40 to 50% less time, because preparing a name for comparison does less work.
+- The code of the summary did not change. Its time at 1,000,000 matches varied widely in both runs (54 ± 22 ms before), so the difference is not a reliable improvement.
+
+## After checking the characters in team names
+
+Measured on 2026-12-28 on the same machine, after names with anything but English letters and spaces began to be rejected. The previous code was measured again just before:
+
+| Live matches | Start one match, before | Start one match, after | Get a summary, after |
+|---:|---:|---:|---:|
+| 100 | 0.106 ± 0.002 µs | 0.117 ± 0.001 µs | 0.0005 ms |
+| 1,000 | 0.149 ± 0.005 µs | 0.158 ± 0.003 µs | 0.006 ms |
+| 10,000 | 0.184 ± 0.004 µs | 0.204 ± 0.003 µs | 0.081 ± 0.005 ms |
+| 100,000 | 0.327 ± 0.054 µs | 0.329 ± 0.027 µs | 1.0 ± 0.15 ms |
+| 1,000,000 | 0.339 ± 0.036 µs | 0.362 ± 0.027 µs | 24 ± 26 ms |
+
+- Up to 10,000 matches, starting a match takes about 6 to 11% longer (0.01 to 0.02 µs), because every character is checked. At larger sizes the difference is within the error margins.
+- The benchmark now numbers its teams with letters instead of digits, such as "Home BC" instead of "Home 12". The names have the same length as before, and both columns use them.
+- The code of the summary did not change.
+
 ## Why the summary jumps at 1,000,000 matches
 
 Investigated on 2026-12-25 on the same machine and code. The two sizes were measured in different memory states:

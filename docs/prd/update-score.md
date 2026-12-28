@@ -19,6 +19,7 @@ void updateScore(String homeTeam, String awayTeam, int homeScore, int awayScore)
 | Rejected input | Exception |
 |---|---|
 | Missing or blank team name | `IllegalArgumentException` |
+| Team name with anything but English letters and spaces | `IllegalArgumentException` |
 | Negative home or away score | `IllegalArgumentException` |
 | Match not in progress | `IllegalStateException` |
 
@@ -37,5 +38,6 @@ void updateScore(String homeTeam, String awayTeam, int homeScore, int awayScore)
 - [x] Only the named match changes
 - [x] Rejected: match not in progress, including home and away swapped, teams from different matches, and the same team twice (outline)
 - [x] Rejected: missing or blank home or away name (outline)
-- [x] Team names match regardless of case, outer spaces and how accented letters are stored (outline)
+- [x] Rejected: home or away name with anything but English letters and spaces (outline)
+- [x] Team names match regardless of case and outer spaces (outline)
 - [x] Rejected: negative home or away score, and the old score stays (outline)
