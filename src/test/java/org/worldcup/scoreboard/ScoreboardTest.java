@@ -10,6 +10,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 import org.worldcup.scoreboard.model.Match;
 
@@ -204,9 +206,102 @@ class ScoreboardTest {
         assertEquals(expected, Set.copyOf(summary));
     }
 
+    @Test
+    void finishedMatchIsReturnedWithItsFinalScoreAndRemoved() {
+        scoreboard.startMatch(" Mexico ", "Canada");
+        scoreboard.updateScore("Mexico", "Canada", 0, 5);
+
+        Match finished = scoreboard.finishMatch("MEXICO", " canada");
+
+        assertEquals(new Match("Mexico", "Canada", 0, 5), finished);
+        assertEquals(List.of(), scoreboard.getSummary());
+    }
+
+    @Test
+    void finishingAfterSeveralUpdatesLeavesNoEntryBehind() {
+        scoreboard.startMatch("Mexico", "Canada");
+        scoreboard.updateScore("Mexico", "Canada", 1, 0);
+        scoreboard.updateScore("Mexico", "Canada", 1, 1);
+        scoreboard.updateScore("Mexico", "Canada", 0, 1);
+
+        scoreboard.finishMatch("Mexico", "Canada");
+
+        assertEquals(List.of(), scoreboard.getSummary());
+    }
+
+    @Test
+    void bothTeamsCanPlayOtherTeamsAfterAFinish() {
+        scoreboard.startMatch("Mexico", "Canada");
+        scoreboard.finishMatch("Mexico", "Canada");
+
+        scoreboard.startMatch("Spain", "Mexico");
+        scoreboard.startMatch("Canada", "Brazil");
+
+        assertEquals(
+                Set.of(new Match("Spain", "Mexico", 0, 0), new Match("Canada", "Brazil", 0, 0)),
+                Set.copyOf(scoreboard.getSummary()));
+    }
+
+    @Test
+    void finishingOneOfTwoTiedMatchesKeepsTheOther() {
+        scoreboard.startMatch("Mexico", "Canada");
+        scoreboard.startMatch("Spain", "Brazil");
+
+        scoreboard.finishMatch("Mexico", "Canada");
+
+        assertEquals(List.of(new Match("Spain", "Brazil", 0, 0)), scoreboard.getSummary());
+    }
+
+    @Test
+    void finishDoesNotChangeAnEarlierSummary() {
+        scoreboard.startMatch("Mexico", "Canada");
+        List<Match> summary = scoreboard.getSummary();
+
+        scoreboard.finishMatch("Mexico", "Canada");
+
+        assertEquals(List.of(new Match("Mexico", "Canada", 0, 0)), summary);
+    }
+
+    @Test
+    void finishRejectionSaysWhatIsWrong() {
+        assertFinishRejected(IllegalArgumentException.class, "Home team name is missing or blank", null, "Canada");
+        assertFinishRejected(IllegalArgumentException.class, "Away team name is missing or blank", "Mexico", " ");
+        assertFinishRejected(IllegalStateException.class, "Mexico - Canada is not in progress", " Mexico", "Canada");
+    }
+
+    /** Repeated, because the finish can come before the first update or after the last one. */
+    @Test
+    void finalScoreIsThatOfTheLastSuccessfulUpdate() throws Exception {
+        for (int attempt = 0; attempt < 200; attempt++) {
+            Scoreboard board = new InMemoryScoreboard();
+            board.startMatch("Mexico", "Canada");
+            AtomicInteger lastScore = new AtomicInteger();
+            AtomicReference<Match> finished = new AtomicReference<>();
+            Runnable update = () -> {
+                for (int score = 1; score <= 1000; score++) {
+                    board.updateScore("Mexico", "Canada", score, score);
+                    lastScore.set(score);
+                }
+            };
+            Runnable finish = () -> finished.set(board.finishMatch("Mexico", "Canada"));
+
+            List<Optional<RuntimeException>> outcomes = ConcurrentCalls.run(List.of(update, finish));
+
+            assertEquals(Optional.empty(), outcomes.getLast());
+            assertEquals(new Match("Mexico", "Canada", lastScore.get(), lastScore.get()), finished.get());
+            assertEquals(List.of(), board.getSummary());
+        }
+    }
+
     private void assertRejected(
             Class<? extends RuntimeException> type, String message, String homeTeam, String awayTeam) {
         RuntimeException rejection = assertThrows(type, () -> scoreboard.startMatch(homeTeam, awayTeam));
+        assertEquals(message, rejection.getMessage());
+    }
+
+    private void assertFinishRejected(
+            Class<? extends RuntimeException> type, String message, String homeTeam, String awayTeam) {
+        RuntimeException rejection = assertThrows(type, () -> scoreboard.finishMatch(homeTeam, awayTeam));
         assertEquals(message, rejection.getMessage());
     }
 

@@ -23,6 +23,15 @@ public interface Scoreboard {
      */
     void updateScore(String homeTeam, String awayTeam, int homeScore, int awayScore);
 
+    /**
+     * Removes a match in progress and returns it with its final score. The scoreboard does not keep it, and both teams
+     * can start another match.
+     *
+     * @throws IllegalArgumentException if a name is missing or blank
+     * @throws IllegalStateException if these teams are not in a match in progress as this home and away team
+     */
+    Match finishMatch(String homeTeam, String awayTeam);
+
     /** Returns an unmodifiable snapshot of the matches in progress, in no particular order. */
     List<Match> getSummary();
 }

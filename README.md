@@ -2,7 +2,7 @@
 
 A plain Java library that keeps the scores of World Cup matches in progress. It has no UI, REST API or database.
 
-**Status:** starting a match and updating its score work. The other operations are planned but not implemented yet, and the summary does not promise an order so far. This document describes the intended behaviour.
+**Status:** starting a match, updating its score and finishing it work. The other operations are planned but not implemented yet, and the summary does not promise an order so far. This document describes the intended behaviour.
 
 ## Operations
 
@@ -10,7 +10,7 @@ A plain Java library that keeps the scores of World Cup matches in progress. It 
 |---|---|
 | [Start a new match](docs/prd/start-new-match.md) | Adds a match with the score 0 - 0 |
 | [Update the score](docs/prd/update-score.md) | Replaces the score with new home and away totals |
-| [Finish a match](docs/prd/finish-match.md) | Removes the match from the scoreboard |
+| [Finish a match](docs/prd/finish-match.md) | Removes the match from the scoreboard and returns it with its final score |
 | [Get a summary](docs/prd/get-summary.md) | Lists matches in progress by total score, highest first; if tied, the most recently started comes first |
 | [Find a team's live match](docs/prd/find-team-match.md) | Returns the match a team is playing now; this is our [additional operation](#additional-operation-find-a-teams-live-match) |
 
@@ -37,7 +37,8 @@ The requirements leave some questions open. We assume that:
 | The home and away teams identify a match, not a generated id | The pair is unique among live matches, and callers have no id to store | Callers must spell team names consistently |
 | A score update sends both totals, not single goals | The next update puts a missed or repeated one right | Callers must know the full score |
 | A score can go down | A goal can be disallowed after a VAR review | Updates that arrive in the wrong order cannot be detected |
-| Finished matches are removed | Keeping them would need a rule for how long to store them | A caller that needs the final score must read it before finishing the match |
+| Finished matches are removed | Keeping them would need a rule for how long to store them | The final score is returned only once, so a caller that needs it must keep it |
+| Finishing a match returns it with its final score | Reading the score first could miss an update from another thread | It differs from starting and updating a match, which return nothing |
 | Invalid input and conflicts with the current state throw exceptions, and the rejected call changes nothing | Ignoring a mistake, such as a misspelled team name, would hide it | Callers must handle the exceptions, for example when they finish a match twice |
 | Callers use the `Scoreboard` interface, and `InMemoryScoreboard` implements it | The way matches are stored can change without changing the callers | There is one more type, with only one implementation so far |
 | Matches are stored in a map by team name, with one entry for each of the two teams, and in a sorted set | The map finds any match directly, and the set keeps the summary order | Every change must update both, and they use more memory than a list |
