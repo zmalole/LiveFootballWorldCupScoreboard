@@ -26,6 +26,7 @@ public class ScoreboardSteps {
     private RuntimeException rejection;
     private Match finishedMatch;
     private List<Match> summary;
+    private Optional<Match> foundMatch;
 
     private final List<Match> startedMatches = new ArrayList<>();
     private List<Optional<RuntimeException>> outcomes;
@@ -112,7 +113,7 @@ public class ScoreboardSteps {
         assertEquals(new Match(homeTeam, awayTeam, homeScore, awayScore), finishedMatch);
     }
 
-    @Then("the match/update/finish is rejected as invalid input")
+    @Then("the match/update/finish/search is rejected as invalid input")
     public void isRejectedAsInvalidInput() {
         assertInstanceOf(IllegalArgumentException.class, rejection);
     }
@@ -151,6 +152,30 @@ public class ScoreboardSteps {
     @Then("the summary is empty")
     public void theSummaryIsEmpty() {
         assertEquals(List.of(), summary);
+    }
+
+    @When("I look for the match of team {team}")
+    public void iLookForTheMatch(String team) {
+        foundMatch = scoreboard.findMatch(team);
+    }
+
+    @When("I try to look for the match of team {team}")
+    public void iTryToLookForTheMatch(String team) {
+        try {
+            scoreboard.findMatch(team);
+        } catch (RuntimeException e) {
+            rejection = e;
+        }
+    }
+
+    @Then("no match is found")
+    public void noMatchIsFound() {
+        assertEquals(Optional.empty(), foundMatch);
+    }
+
+    @Then("the found match is {string} {int} - {int} {string}")
+    public void theFoundMatchIs(String homeTeam, int homeScore, int awayScore, String awayTeam) {
+        assertEquals(Optional.of(new Match(homeTeam, awayTeam, homeScore, awayScore)), foundMatch);
     }
 
     @When("{int} threads each start {int} different matches at the same time")

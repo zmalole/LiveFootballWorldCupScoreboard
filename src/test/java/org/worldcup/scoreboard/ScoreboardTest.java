@@ -333,6 +333,57 @@ class ScoreboardTest {
         }
     }
 
+    @Test
+    void foundMatchDoesNotChangeAfterAnUpdateOrAFinish() {
+        scoreboard.startMatch("Mexico", "Canada");
+        Optional<Match> found = scoreboard.findMatch("Canada");
+
+        scoreboard.updateScore("Mexico", "Canada", 0, 5);
+        scoreboard.finishMatch("Mexico", "Canada");
+
+        assertEquals(Optional.of(new Match("Mexico", "Canada", 0, 0)), found);
+    }
+
+    @Test
+    void findRejectionSaysWhatIsWrong() {
+        assertFindRejected("Team name is missing or blank", null);
+        assertFindRejected("Team name is missing or blank", " ");
+        assertFindRejected("Team name can contain only English letters and spaces: Türkiye", " Türkiye ");
+    }
+
+    /** The teams are looked up in turn, because the match is stored under each of them. */
+    @Test
+    void bothTeamsAlwaysFindTheLatestScore() throws Exception {
+        int updates = 10_000;
+        scoreboard.startMatch("Mexico", "Canada");
+        Runnable update = () -> {
+            for (int score = 1; score <= updates; score++) {
+                scoreboard.updateScore("Mexico", "Canada", score, score);
+            }
+        };
+        Runnable read = () -> {
+            int score = 0;
+            while (score < updates && !Thread.currentThread().isInterrupted()) {
+                for (String team : List.of("Mexico", "Canada")) {
+                    Match match = scoreboard.findMatch(team).orElseThrow();
+                    assertEquals(match.homeScore(), match.awayScore(), "Both scores come from the same update");
+                    assertTrue(match.homeScore() >= score, "The score went back");
+                    score = match.homeScore();
+                }
+            }
+        };
+
+        List<Optional<RuntimeException>> outcomes = ConcurrentCalls.run(List.of(update, read, read));
+
+        assertEquals(List.of(Optional.empty(), Optional.empty(), Optional.empty()), outcomes);
+    }
+
+    private void assertFindRejected(String message, String team) {
+        IllegalArgumentException rejection =
+                assertThrows(IllegalArgumentException.class, () -> scoreboard.findMatch(team));
+        assertEquals(message, rejection.getMessage());
+    }
+
     private void assertRejected(
             Class<? extends RuntimeException> type, String message, String homeTeam, String awayTeam) {
         RuntimeException rejection = assertThrows(type, () -> scoreboard.startMatch(homeTeam, awayTeam));

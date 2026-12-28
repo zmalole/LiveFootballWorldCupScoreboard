@@ -1,6 +1,7 @@
 package org.worldcup.scoreboard;
 
 import java.util.List;
+import java.util.Optional;
 import org.worldcup.scoreboard.model.Match;
 
 /**
@@ -41,4 +42,12 @@ public interface Scoreboard {
      * most recently started match comes first. Updating a score does not make a match more recent.
      */
     List<Match> getSummary();
+
+    /**
+     * Returns the match the team is playing now, at home or away, or an empty result if it is not playing. The match is
+     * a snapshot: later changes to the scoreboard do not affect it.
+     *
+     * @throws IllegalArgumentException if the name is missing or not valid
+     */
+    Optional<Match> findMatch(String team);
 }

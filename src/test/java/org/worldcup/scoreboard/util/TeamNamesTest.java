@@ -39,6 +39,23 @@ class TeamNamesTest {
         assertRejected("Away" + message, "\tGuinea-Bissau\n", Side.AWAY);
     }
 
+    @Test
+    void nameWithoutASideIsCleanedToo() {
+        assertEquals("souTH  Korea", TeamNames.cleanName("\t souTH  Korea \n"));
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"", " ", "\t\n"})
+    void missingOrBlankNameWithoutASideIsRejected(String team) {
+        assertRejected("Team name is missing or blank", team);
+    }
+
+    @Test
+    void rejectionOfANameWithoutASideShowsTheName() {
+        assertRejected("Team name can contain only English letters and spaces: Guinea-Bissau", " Guinea-Bissau ");
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"Mexico", "MEXICO", "mexico"})
     void keyIgnoresCase(String team) {
@@ -61,6 +78,12 @@ class TeamNamesTest {
         } finally {
             Locale.setDefault(defaultLocale);
         }
+    }
+
+    private static void assertRejected(String message, String team) {
+        IllegalArgumentException rejection =
+                assertThrows(IllegalArgumentException.class, () -> TeamNames.cleanName(team));
+        assertEquals(message, rejection.getMessage());
     }
 
     private static void assertRejected(String message, String team, Side side) {
