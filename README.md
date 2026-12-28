@@ -2,7 +2,7 @@
 
 A plain Java library that keeps the scores of World Cup matches in progress. It has no UI, REST API or database.
 
-**Status:** starting a match and updating its score work. The other operations are planned but not implemented yet, and the summary does not promise an order so far. This document describes the intended behaviour.
+**Status:** all five operations work.
 
 ## Operations
 
@@ -10,11 +10,11 @@ A plain Java library that keeps the scores of World Cup matches in progress. It 
 |---|---|
 | [Start a new match](docs/prd/start-new-match.md) | Adds a match with the score 0 - 0 |
 | [Update the score](docs/prd/update-score.md) | Replaces the score with new home and away totals |
-| [Finish a match](docs/prd/finish-match.md) | Removes the match from the scoreboard |
+| [Finish a match](docs/prd/finish-match.md) | Removes the match from the scoreboard and returns it with its final score |
 | [Get a summary](docs/prd/get-summary.md) | Lists matches in progress by total score, highest first; if tied, the most recently started comes first |
 | [Find a team's live match](docs/prd/find-team-match.md) | Returns the match a team is playing now; this is our [additional operation](#additional-operation-find-a-teams-live-match) |
 
-Each linked document contains the API, the rejected input and the planned scenarios.
+Each linked document contains the API, the rejected input and the scenarios.
 
 ## Assumptions
 
@@ -22,7 +22,7 @@ The requirements leave some questions open. We assume that:
 
 - A team can be in only one live match at a time, whether home or away.
 - Home and away order matters: "Canada - Mexico" does not identify "Mexico - Canada".
-- Team names must not be missing or blank. Outer spaces, including non-breaking ones, are removed. Comparison ignores case and whether an accented letter is stored as one character or two, but not the accent itself: "Turkiye" is not "Türkiye".
+- Team names must not be missing or blank, and can contain only English letters and spaces. Other names are rejected. Outer spaces are removed before this check, and comparison ignores case.
 - Team names are not checked against a list of World Cup teams, because the list changes with every tournament.
 - Scores cannot be negative. There is no upper limit, because any limit would be arbitrary.
 - Sending the current score again is not an error, because a data feed can repeat an update.
@@ -35,9 +35,11 @@ The requirements leave some questions open. We assume that:
 | Decision | Reason | Trade-off |
 |---|---|---|
 | The home and away teams identify a match, not a generated id | The pair is unique among live matches, and callers have no id to store | Callers must spell team names consistently |
+| Team names can contain only English letters and spaces | The same name cannot be stored in different ways, as it can with accents, so comparing names stays simple and fast | Callers must convert some names, for example "Côte d'Ivoire" to "Ivory Coast" and "Guinea-Bissau" to "Guinea Bissau" |
 | A score update sends both totals, not single goals | The next update puts a missed or repeated one right | Callers must know the full score |
 | A score can go down | A goal can be disallowed after a VAR review | Updates that arrive in the wrong order cannot be detected |
-| Finished matches are removed | Keeping them would need a rule for how long to store them | A caller that needs the final score must read it before finishing the match |
+| Finished matches are removed | Keeping them would need a rule for how long to store them | The final score is returned only once, so a caller that needs it must keep it |
+| Finishing a match returns it with its final score | Reading the score first could miss an update from another thread | It differs from starting and updating a match, which return nothing |
 | Invalid input and conflicts with the current state throw exceptions, and the rejected call changes nothing | Ignoring a mistake, such as a misspelled team name, would hide it | Callers must handle the exceptions, for example when they finish a match twice |
 | Callers use the `Scoreboard` interface, and `InMemoryScoreboard` implements it | The way matches are stored can change without changing the callers | There is one more type, with only one implementation so far |
 | Matches are stored in a map by team name, with one entry for each of the two teams, and in a sorted set | The map finds any match directly, and the set keeps the summary order | Every change must update both, and they use more memory than a list |
@@ -50,6 +52,15 @@ The requirements leave some questions open. We assume that:
 ## Additional operation: find a team's live match
 
 Given a team name, this operation returns the match the team is playing now, with its current score. If the team is not playing, the result is empty rather than an error, because that is a normal answer.
+
+```java
+Scoreboard scoreboard = new InMemoryScoreboard();
+scoreboard.startMatch("Mexico", "Canada");
+scoreboard.updateScore("Mexico", "Canada", 0, 5);
+
+scoreboard.findMatch("Canada"); // Mexico 0 - 5 Canada
+scoreboard.findMatch("Spain"); // empty
+```
 
 We chose it because:
 
@@ -75,26 +86,28 @@ This runs the tests and checks the code format. The formatter [crashes on JDK 27
 
 ## Performance
 
-[ScoreboardBenchmark](src/test/java/org/worldcup/scoreboard/ScoreboardBenchmark.java) measures starting matches and reading the summary. The run takes about three minutes and is not part of `mvn verify`:
+[ScoreboardBenchmark](src/test/java/org/worldcup/scoreboard/ScoreboardBenchmark.java) and [LiveScoreboardBenchmark](src/test/java/org/worldcup/scoreboard/LiveScoreboardBenchmark.java) measure all five operations. The run takes about 11 minutes and is not part of `mvn verify`:
 
 ```shell
 mvn test-compile exec:exec
 ```
 
-Average times on an Apple M1 Pro with JDK 25, a 4 GB heap and the default G1 garbage collector:
+Average times on an Apple M1 Pro with JDK 25, a 4 GB heap and the G1 garbage collector:
 
-| Live matches | Start one match | Get a summary |
-|---:|---:|---:|
-| 100 | 0.24 µs | 0.0005 ms |
-| 1,000 | 0.27 µs | 0.005 ms |
-| 10,000 | 0.32 µs | 0.055 ms |
-| 100,000 | 0.53 µs | 0.79 ms |
-| 1,000,000 | 0.59 µs | 76 ms |
+| Live matches | Start a match | Update a score | Finish a match | Find a team's match | Get a summary |
+|---:|---:|---:|---:|---:|---:|
+| 100 | 0.12 µs | 0.19 µs | 0.08 µs | 0.04 µs | 0.0005 ms |
+| 1,000 | 0.16 µs | 0.31 µs | 0.13 µs | 0.04 µs | 0.007 ms |
+| 10,000 | 0.21 µs | 0.50 µs | 0.22 µs | 0.06 µs | 0.08 ms |
+| 100,000 | 0.35 µs | 1.6 µs | 0.50 µs | 0.23 µs | 1.3 ms |
+| 1,000,000 | 0.37 µs | 3.2 µs | 1.4 µs | 0.48 µs | 22 ms |
 
-- The time to start one match is the time to fill an empty scoreboard to that size, divided by the number of matches. It was measured again after the comparison of team names changed. The summary times are from the earlier baseline.
-- The summary takes about 100 times longer at 1,000,000 matches than at 100,000. Most of this jump comes from the garbage collector, not the algorithm: at 100,000, G1 moves the matches closer together in memory during warm-up, which makes them faster to read. At 1,000,000 this does not happen during the run. In the same memory state, the summary takes 12 to 20 times longer for 10 times the matches. [The performance test document](docs/prd/performance-test.md) has the details and the results for other garbage collectors.
-- Other operations wait while a summary is being copied.
-- All scores are 0 - 0 in this benchmark. Updating a score is not measured yet.
+- The times to start and finish one match are averages: the time to fill or empty the whole scoreboard, divided by the number of matches.
+- Up to 10,000 matches, every operation takes less than 0.1 ms.
+- The summary time at 1,000,000 matches is only a rough value (± 14 ms). It depends on how the garbage collector has placed the matches in memory, and one long pause fell into the measurement. Other benchmarks gave 15 to 45 ms.
+- Other operations wait while a summary is being copied. The benchmarks use one thread, so this waiting is not measured.
+
+[The performance test document](docs/prd/performance-test.md) has the error margins, the comparison with earlier runs and the results for other garbage collectors.
 
 ## Use of AI
 

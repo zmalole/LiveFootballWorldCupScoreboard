@@ -23,7 +23,7 @@ import org.worldcup.scoreboard.model.Match;
 @Measurement(iterations = 5, time = 1)
 @Fork(
         value = 2,
-        jvmArgs = {"-Xms4g", "-Xmx4g"})
+        jvmArgs = {"-Xms4g", "-Xmx4g", "-XX:+UseG1GC"})
 public class ScoreboardBenchmark {
 
     @Param({"100", "1000", "10000", "100000", "1000000"})
@@ -38,8 +38,8 @@ public class ScoreboardBenchmark {
         homeTeams = new String[liveMatches];
         awayTeams = new String[liveMatches];
         for (int i = 0; i < liveMatches; i++) {
-            homeTeams[i] = "Home " + i;
-            awayTeams[i] = "Away " + i;
+            homeTeams[i] = "Home " + TeamNumbers.inLetters(i);
+            awayTeams[i] = "Away " + TeamNumbers.inLetters(i);
         }
         scoreboard = startAllMatches();
     }

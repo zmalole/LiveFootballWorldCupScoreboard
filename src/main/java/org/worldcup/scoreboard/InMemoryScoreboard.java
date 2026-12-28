@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NavigableSet;
+import java.util.Optional;
 import java.util.TreeSet;
 import org.worldcup.scoreboard.model.LiveMatch;
 import org.worldcup.scoreboard.model.Match;
@@ -55,6 +56,17 @@ public final class InMemoryScoreboard implements Scoreboard {
         add(new LiveMatch(old.homeKey(), old.awayKey(), match, old.startNumber()));
     }
 
+    @Override
+    public synchronized Match finishMatch(String homeTeam, String awayTeam) {
+        String home = TeamNames.cleanName(homeTeam, Side.HOME);
+        String away = TeamNames.cleanName(awayTeam, Side.AWAY);
+        LiveMatch finished = findLiveMatch(home, away);
+        matchesByTeam.remove(finished.homeKey());
+        matchesByTeam.remove(finished.awayKey());
+        sortedMatches.remove(finished);
+        return finished.match();
+    }
+
     /** Stores the match under both teams, replacing any earlier version there, and in the sorted set. */
     private void add(LiveMatch match) {
         matchesByTeam.put(match.homeKey(), match);
@@ -83,5 +95,11 @@ public final class InMemoryScoreboard implements Scoreboard {
     @Override
     public synchronized List<Match> getSummary() {
         return sortedMatches.stream().map(LiveMatch::match).toList();
+    }
+
+    @Override
+    public synchronized Optional<Match> findMatch(String team) {
+        String key = TeamNames.key(TeamNames.cleanName(team));
+        return Optional.ofNullable(matchesByTeam.get(key)).map(LiveMatch::match);
     }
 }
