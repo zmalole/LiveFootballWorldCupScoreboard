@@ -22,7 +22,7 @@ The requirements leave some questions open. We assume that:
 
 - A team can be in only one live match at a time, whether home or away.
 - Home and away order matters: "Canada - Mexico" does not identify "Mexico - Canada".
-- Team names must not be missing or blank. Outer spaces, including non-breaking ones, are removed. Comparison ignores case and whether an accented letter is stored as one character or two, but not the accent itself: "Turkiye" is not "Türkiye".
+- Team names must not be missing or blank, and can contain only English letters and spaces. Other names are rejected. Outer spaces are removed before this check, and comparison ignores case.
 - Team names are not checked against a list of World Cup teams, because the list changes with every tournament.
 - Scores cannot be negative. There is no upper limit, because any limit would be arbitrary.
 - Sending the current score again is not an error, because a data feed can repeat an update.
@@ -35,6 +35,7 @@ The requirements leave some questions open. We assume that:
 | Decision | Reason | Trade-off |
 |---|---|---|
 | The home and away teams identify a match, not a generated id | The pair is unique among live matches, and callers have no id to store | Callers must spell team names consistently |
+| Team names can contain only English letters and spaces | The same name cannot be stored in different ways, as it can with accents, so comparing names stays simple and fast | Callers must convert some names, for example "Côte d'Ivoire" to "Ivory Coast" and "Guinea-Bissau" to "Guinea Bissau" |
 | A score update sends both totals, not single goals | The next update puts a missed or repeated one right | Callers must know the full score |
 | A score can go down | A goal can be disallowed after a VAR review | Updates that arrive in the wrong order cannot be detected |
 | Finished matches are removed | Keeping them would need a rule for how long to store them | The final score is returned only once, so a caller that needs it must keep it |
@@ -86,13 +87,13 @@ Average times on an Apple M1 Pro with JDK 25, a 4 GB heap and the default G1 gar
 
 | Live matches | Start one match | Get a summary |
 |---:|---:|---:|
-| 100 | 0.24 µs | 0.0005 ms |
-| 1,000 | 0.27 µs | 0.005 ms |
-| 10,000 | 0.32 µs | 0.055 ms |
-| 100,000 | 0.53 µs | 0.79 ms |
-| 1,000,000 | 0.59 µs | 76 ms |
+| 100 | 0.12 µs | 0.0005 ms |
+| 1,000 | 0.16 µs | 0.005 ms |
+| 10,000 | 0.20 µs | 0.055 ms |
+| 100,000 | 0.33 µs | 0.79 ms |
+| 1,000,000 | 0.36 µs | 76 ms |
 
-- The time to start one match is the time to fill an empty scoreboard to that size, divided by the number of matches. It was measured again after the comparison of team names changed. The summary times are from the earlier baseline.
+- The time to start one match is the time to fill an empty scoreboard to that size, divided by the number of matches. It was measured again after the check of the characters in team names was added. The summary times are from the earlier baseline.
 - The summary takes about 100 times longer at 1,000,000 matches than at 100,000. Most of this jump comes from the garbage collector, not the algorithm: at 100,000, G1 moves the matches closer together in memory during warm-up, which makes them faster to read. At 1,000,000 this does not happen during the run. In the same memory state, the summary takes 12 to 20 times longer for 10 times the matches. [The performance test document](docs/prd/performance-test.md) has the details and the results for other garbage collectors.
 - Other operations wait while a summary is being copied.
 - All scores are 0 - 0 in this benchmark. Updating a score is not measured yet.

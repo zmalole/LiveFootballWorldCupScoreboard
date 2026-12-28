@@ -56,6 +56,31 @@ class ScoreboardTest {
     }
 
     @Test
+    void rejectionShowsTheTeamNameWithOtherCharacters() {
+        String message = " team name can contain only English letters and spaces: ";
+        // The first four are next to the letters in the character table. The last one is a non-breaking space.
+        for (String character : List.of("@", "[", "`", "{", "\t", "\u00A0")) {
+            String name = "South" + character + "Korea";
+            assertRejected(IllegalArgumentException.class, "Home" + message + name, " " + name, "Canada");
+            assertRejected(IllegalArgumentException.class, "Away" + message + name, "Mexico", name + " ");
+        }
+    }
+
+    @Test
+    void firstAndLastLettersOfTheAlphabetAreAccepted() {
+        scoreboard.startMatch("AZ", "az a");
+
+        assertEquals(List.of(new Match("AZ", "az a", 0, 0)), scoreboard.getSummary());
+    }
+
+    @Test
+    void outerTabsAndLineBreaksAreRemovedBeforeTheNameIsChecked() {
+        scoreboard.startMatch("\t Mexico\n", "\r\nCanada \t");
+
+        assertEquals(List.of(new Match("Mexico", "Canada", 0, 0)), scoreboard.getSummary());
+    }
+
+    @Test
     void rejectionNamesTheTeamPlayingItself() {
         assertRejected(IllegalArgumentException.class, "Mexico cannot play against itself", " Mexico ", "MEXICO");
     }
@@ -80,7 +105,7 @@ class ScoreboardTest {
         int matches = 1000;
         Runnable start = () -> {
             for (int i = 0; i < matches; i++) {
-                scoreboard.startMatch("Home " + i, "Away " + i);
+                scoreboard.startMatch("Home " + TeamNumbers.inLetters(i), "Away " + TeamNumbers.inLetters(i));
             }
         };
         Runnable read = () -> {
@@ -186,8 +211,8 @@ class ScoreboardTest {
         List<Runnable> calls = new ArrayList<>();
         Set<Match> expected = new HashSet<>();
         for (int i = 0; i < matches; i++) {
-            String home = "Home " + i;
-            String away = "Away " + i;
+            String home = "Home " + TeamNumbers.inLetters(i);
+            String away = "Away " + TeamNumbers.inLetters(i);
             scoreboard.startMatch(home, away);
             expected.add(new Match(home, away, updates, i));
             int awayScore = i;
