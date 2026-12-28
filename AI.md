@@ -3,14 +3,14 @@
 ## Summary
 
 <!-- ai-summary:start -->
-Claude Code with the Claude Opus 5.6 model is the only AI tool recorded in this log. It set up the project (Maven, Cucumber, `CLAUDE.md`, git, and hooks that keep this log, enforce scenario-first development, format Java code and run `mvn verify`), wrote the planning documents and `README.md`, and built all five operations, "Start a new match", "Update the score", "Finish a match", "Get a summary" and "Find a team's live match", with their tests and benchmarks. The user set the ATDD/BDD approach, the stack and the formatter, approved a plan before most changes, and made the main product decisions, often by accepting Claude's recommendation: teams identify a match, a score update sends both totals and may lower them, finishing a match returns it with its final score, the library is thread-safe, and the additional operation finds a team's live match. They also limited the first scenario to a failing test before allowing the code, required support for thousands of live matches, questioned the slowest benchmark result (which Claude's measurements traced mostly to memory layout after garbage collection rather than the algorithm), directed the refactoring into a `Scoreboard` interface with `model` and `util` packages, and declined some plans to correct them, for example to add unit tests for finishing a match and to put the team name check in its own `validator` class. The user started eight code reviews with Claude Code: the first found two faults in how team names were compared and cleaned, which the user had fixed; the second found three rarer gaps in the same code; and the other six, on updating the score (twice), finishing a match, simplifying team names, getting a summary and finding a team's match, reported no important findings. Several decisions changed along the way: match storage moved from a list to a map by team name and then to a map with a sorted set, after measurements contradicted Claude's first recommendation, and the user later replaced the slower handling of accents and special spaces with a simpler rule that rejects names containing anything but English letters and spaces, which also rules out the names behind those three gaps. Claude reported that all Cucumber and JUnit tests and the format check passed for each finished code change, that some scenarios never failed for missing behaviour because earlier code already covered them, and that its tests caught almost every fault it introduced on purpose, except that a missing lock when finding a team's match was caught in only one of three runs; the log does not record a manual code review or test run by the user. In the final performance test, Claude measured all five operations with up to 1,000,000 live matches and reported that the summary at that size fell from 76 ms to 22 ms (± 14 ms) and that the scoreboard code needed no change, but it did not find out why the summary at 1,000 and 100,000 matches was somewhat slower than in the first measurements.
+Claude Code with the Claude Opus 5.6 model is the only AI tool recorded in this log. It set up the project (Maven, Cucumber, `CLAUDE.md`, git, and hooks that keep this log, enforce scenario-first development, format Java code and run `mvn verify`), wrote the planning documents and `README.md`, and built all five operations, "Start a new match", "Update the score", "Finish a match", "Get a summary" and "Find a team's live match", with their tests and benchmarks. The user set the ATDD/BDD approach, the stack and the formatter, approved a plan before most changes, and made the main product decisions, often by accepting Claude's recommendation: teams identify a match, a score update sends both totals and may lower them, finishing a match returns it with its final score, the library is thread-safe, and the additional operation finds a team's live match. They also limited the first scenario to a failing test before allowing the code, required support for thousands of live matches, questioned the slowest benchmark result (which Claude's measurements traced mostly to memory layout after garbage collection rather than the algorithm), directed the refactoring into a `Scoreboard` interface with `model` and `util` packages, and declined some plans to correct them, for example to add unit tests for finishing a match and to put the team name check in its own `validator` class. The user started nine code reviews with Claude Code: the first found two faults in how team names were compared and cleaned, which the user had fixed; the second found three rarer gaps in the same code; and the other seven, on updating the score (twice), finishing a match, simplifying team names, getting a summary, finding a team's match and the final performance test, reported no important findings. Several decisions changed along the way: match storage moved from a list to a map by team name and then to a map with a sorted set, after measurements contradicted Claude's first recommendation, and the user later replaced the slower handling of accents and special spaces with a simpler rule that rejects names containing anything but English letters and spaces, which also rules out the names behind those three gaps. Claude reported that all Cucumber and JUnit tests and the format check passed for each finished code change, that some scenarios never failed for missing behaviour because earlier code already covered them, and that its tests caught almost every fault it introduced on purpose, except that a missing lock when finding a team's match was caught in only one of three runs; the log does not record a manual code review or test run by the user. In the final performance test, Claude measured all five operations with up to 1,000,000 live matches and reported that the summary at that size fell from 76 ms to 22 ms (± 14 ms) and that the scoreboard code needed no change, but it did not find out why the summary at 1,000 and 100,000 matches was somewhat slower than in the first measurements.
 <!-- ai-summary:end -->
 
 <!-- ai-figures:start -->
-- **Prompts:** 88 in 30 sessions, 2026-12-25 to 2026-12-28
-- **Models:** claude-opus-5-6 ×80
-- **Tools:** Bash ×377, Read ×119, Write ×105, Edit ×102, ExitPlanMode ×47, ToolSearch ×36, AskUserQuestion ×16, Agent ×3
-- **Tokens:** 35,791,557 input · 455,784 output (plus subagents: 878,758 input · 27,114 output)
+- **Prompts:** 91 in 31 sessions, 2026-12-25 to 2026-12-28
+- **Models:** claude-opus-5-6 ×82
+- **Tools:** Bash ×379, Read ×119, Write ×105, Edit ×102, ExitPlanMode ×47, ToolSearch ×36, AskUserQuestion ×16, Agent ×3
+- **Tokens:** 36,514,356 input · 458,495 output (plus subagents: 878,758 input · 27,114 output)
 - **Project files changed:** 42
 
 ### Artifacts
@@ -3085,4 +3085,79 @@ Session `ffc416e1` · Claude Code 2.1.352 · branch `feature/find-team-match` ·
 </details>
 
 <!-- ai-log {"date": "2026-12-28", "session": "ffc416e1", "model": "claude-opus-5-6", "tools": {"Bash": 7, "Read": 7}, "files": [], "plans": [], "docs": ["CLAUDE.md"], "input": 1010410, "output": 4944, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-28 17:54:04+01:00 · claude-opus-5-6 · auto mode
+
+Session `ffc416e1` · Claude Code 2.1.352 · branch `feature/find-team-match` · 37s · completed
+
+**Prompt**
+
+> Create a new branch, commit and push in remote. Open a PR to develop
+
+- **Documents used:** `CLAUDE.md`
+- **Tools:** Bash ×2
+- **Tokens:** 698,868 input (693,920 cache read, 4,940 cache write) · 2,658 output
+- **Context:** 235,498 / 1,000,000 (24%)
+
+<details><summary>Claude's reply</summary>
+
+> I've opened the pull request into `develop`: [#15, Add benchmarks for all operations and the final performance results](https://github.com/zmalole/LiveFootballWorldCupScoreboard/pull/15). It has no merge conflicts.
+>
+> - **Branch:** `feature/performance-test`, created from the latest `develop`, which already includes #14.
+> - **Commits:** `c8c24ec` has the benchmarks, results and documentation. `9d71330` has the AI log, its new summary and the plan.
+> - **Tests:** a clean `mvn verify` passed just before I committed, with all 173 tests and the format check. Production code is unchanged.
+> - **Private data:** I searched the changes for passwords, tokens and email addresses, and found none.
+> - **Known gaps:** the description says that the slower summary at 1,000 and 100,000 matches is unexplained, and that waiting for the lock isn't measured.
+>
+> You haven't confirmed the `AI.md` summary yet, so it went in as I wrote it. If you used other AI tools, reviewed the code or ran the tests yourself, tell me and I'll correct it in this pull request.
+>
+> The logging hook will add this prompt to `AI.md`, so expect a small uncommitted change there. After #15 is merged, `main` still needs a pull request from `develop` to get the latest work.
+
+</details>
+
+<!-- ai-log {"date": "2026-12-28", "session": "ffc416e1", "model": "claude-opus-5-6", "tools": {"Bash": 2}, "files": [], "plans": [], "docs": ["CLAUDE.md"], "input": 698868, "output": 2658, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-28 17:56:20+01:00 · plan mode
+
+Session `5ab6eebf` · Claude Code 2.1.352 · branch `feature/performance-test` · incomplete
+
+**Prompt**
+
+> /code-review https://github.com/zmalole/LiveFootballWorldCupScoreboard/pull/15
+
+- **Documents used:** `CLAUDE.md`
+
+<!-- ai-log {"date": "2026-12-28", "session": "5ab6eebf", "model": null, "tools": {}, "files": [], "plans": [], "docs": ["CLAUDE.md"], "input": 0, "output": 0, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-28 17:57:47+01:00 · claude-opus-5-6 · plan mode
+
+Session `5ab6eebf` · Claude Code 2.1.352 · branch `feature/performance-test` · 1s · completed
+
+**Prompt**
+
+> <task-notification>
+> <task-id>a8887d29a15a5f821</task-id>
+> <output-file>/private/tmp/claude-501/-Users-omalyi-IdeaProjects-LiveFootballWorldCupScoreboard/a02692a6-cada-41ad-a7b1-f45585bc18f5/tasks/a8887d29a15a5f821.output</output-file>
+> <status>completed</status>
+> <summary>Agent "/code-review https://github.com/zmalole/LiveFootb…" finished</summary>
+> <note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+> <result>```json
+> []
+> ```
+>
+> No important findings. Tell the user in those words.</result>
+> <usage><subagent_tokens>106484</subagent_tokens><tool_uses>13</tool_uses><duration_ms>86718</duration_ms></usage>
+> </task-notification>
+
+- **Documents used:** `CLAUDE.md`
+- **Tokens:** 23,931 input (21,030 cache read, 2,899 cache write) · 53 output
+- **Context:** 23,984 / 1,000,000 (2%)
+
+<details><summary>Claude's reply</summary>
+
+> The code review of [PR #15](https://github.com/zmalole/LiveFootballWorldCupScoreboard/pull/15) finished: no important findings.
+
+</details>
+
+<!-- ai-log {"date": "2026-12-28", "session": "5ab6eebf", "model": "claude-opus-5-6", "tools": {}, "files": [], "plans": [], "docs": ["CLAUDE.md"], "input": 23931, "output": 53, "agent_input": 0, "agent_output": 0} -->
 
