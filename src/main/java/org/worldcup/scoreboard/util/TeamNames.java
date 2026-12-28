@@ -10,15 +10,29 @@ public final class TeamNames {
     private TeamNames() {}
 
     /**
-     * Returns the name without outer spaces.
+     * Returns the name without outer spaces. Error messages name the side.
      *
      * @throws IllegalArgumentException if the name is missing or blank, or contains anything but English letters and
      *     spaces
      */
     public static String cleanName(String team, Side side) {
-        TeamNameValidator.requireNotBlank(team, side);
+        return cleanName(team, side.teamNameLabel());
+    }
+
+    /**
+     * Returns the name without outer spaces, for a team that can be on either side.
+     *
+     * @throws IllegalArgumentException if the name is missing or blank, or contains anything but English letters and
+     *     spaces
+     */
+    public static String cleanName(String team) {
+        return cleanName(team, "Team name");
+    }
+
+    private static String cleanName(String team, String label) {
+        TeamNameValidator.requireNotBlank(team, label);
         String name = team.strip();
-        TeamNameValidator.requireLettersAndSpaces(name, side);
+        TeamNameValidator.requireLettersAndSpaces(name, label);
         return name;
     }
 

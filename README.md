@@ -2,7 +2,7 @@
 
 A plain Java library that keeps the scores of World Cup matches in progress. It has no UI, REST API or database.
 
-**Status:** starting a match, updating its score, finishing it and getting a summary work. Finding a team's live match is planned but not implemented yet. This document describes the intended behaviour.
+**Status:** all five operations work.
 
 ## Operations
 
@@ -14,7 +14,7 @@ A plain Java library that keeps the scores of World Cup matches in progress. It 
 | [Get a summary](docs/prd/get-summary.md) | Lists matches in progress by total score, highest first; if tied, the most recently started comes first |
 | [Find a team's live match](docs/prd/find-team-match.md) | Returns the match a team is playing now; this is our [additional operation](#additional-operation-find-a-teams-live-match) |
 
-Each linked document contains the API, the rejected input and the planned scenarios.
+Each linked document contains the API, the rejected input and the scenarios.
 
 ## Assumptions
 
@@ -52,6 +52,15 @@ The requirements leave some questions open. We assume that:
 ## Additional operation: find a team's live match
 
 Given a team name, this operation returns the match the team is playing now, with its current score. If the team is not playing, the result is empty rather than an error, because that is a normal answer.
+
+```java
+Scoreboard scoreboard = new InMemoryScoreboard();
+scoreboard.startMatch("Mexico", "Canada");
+scoreboard.updateScore("Mexico", "Canada", 0, 5);
+
+scoreboard.findMatch("Canada"); // Mexico 0 - 5 Canada
+scoreboard.findMatch("Spain"); // empty
+```
 
 We chose it because:
 

@@ -6,12 +6,18 @@ public enum Side {
     AWAY("Away");
 
     private final String label;
+    private final String teamNameLabel;
 
     Side(String label) {
         this.label = label;
+        this.teamNameLabel = label + " team name";
     }
 
     public String label() {
         return label;
+    }
+
+    public String teamNameLabel() {
+        return teamNameLabel;
     }
 }

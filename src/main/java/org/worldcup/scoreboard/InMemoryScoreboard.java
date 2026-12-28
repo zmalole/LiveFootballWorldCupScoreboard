@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NavigableSet;
+import java.util.Optional;
 import java.util.TreeSet;
 import org.worldcup.scoreboard.model.LiveMatch;
 import org.worldcup.scoreboard.model.Match;
@@ -94,5 +95,11 @@ public final class InMemoryScoreboard implements Scoreboard {
     @Override
     public synchronized List<Match> getSummary() {
         return sortedMatches.stream().map(LiveMatch::match).toList();
+    }
+
+    @Override
+    public synchronized Optional<Match> findMatch(String team) {
+        String key = TeamNames.key(TeamNames.cleanName(team));
+        return Optional.ofNullable(matchesByTeam.get(key)).map(LiveMatch::match);
     }
 }
