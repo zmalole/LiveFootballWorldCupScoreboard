@@ -153,6 +153,21 @@ class ScoreboardTest {
                 List.of(new Match("Mexico", "Canada", Integer.MAX_VALUE, Integer.MAX_VALUE)), scoreboard.getSummary());
     }
 
+    /** The total of the first match does not fit in an {@code int}. */
+    @Test
+    void veryHighTotalComesFirstInTheSummary() {
+        scoreboard.startMatch("Mexico", "Canada");
+        scoreboard.updateScore("Mexico", "Canada", Integer.MAX_VALUE, Integer.MAX_VALUE);
+        scoreboard.startMatch("Spain", "Brazil");
+        scoreboard.updateScore("Spain", "Brazil", 1, 0);
+
+        assertEquals(
+                List.of(
+                        new Match("Mexico", "Canada", Integer.MAX_VALUE, Integer.MAX_VALUE),
+                        new Match("Spain", "Brazil", 1, 0)),
+                scoreboard.getSummary());
+    }
+
     @Test
     void updateDoesNotChangeAnEarlierSummary() {
         scoreboard.startMatch("Mexico", "Canada");
