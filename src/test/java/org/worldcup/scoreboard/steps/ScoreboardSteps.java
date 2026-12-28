@@ -25,6 +25,7 @@ public class ScoreboardSteps {
     private Scoreboard scoreboard;
     private RuntimeException rejection;
     private Match finishedMatch;
+    private List<Match> summary;
 
     private final List<Match> startedMatches = new ArrayList<>();
     private List<Optional<RuntimeException>> outcomes;
@@ -51,6 +52,11 @@ public class ScoreboardSteps {
     @Given("a match in progress with the score {string} {int} - {int} {string}")
     public void aMatchInProgressWithTheScore(String homeTeam, int homeScore, int awayScore, String awayTeam) {
         scoreboard.startMatch(homeTeam, awayTeam);
+        scoreboard.updateScore(homeTeam, awayTeam, homeScore, awayScore);
+    }
+
+    @Given("the score has been updated to {string} {int} - {int} {string}")
+    public void theScoreHasBeenUpdated(String homeTeam, int homeScore, int awayScore, String awayTeam) {
         scoreboard.updateScore(homeTeam, awayTeam, homeScore, awayScore);
     }
 
@@ -128,14 +134,23 @@ public class ScoreboardSteps {
 
     @Then("the scoreboard shows these matches in any order:")
     public void theScoreboardShowsInAnyOrder(DataTable table) {
-        List<Match> expected = table.asMaps().stream()
-                .map(row -> new Match(
-                        row.get("home team"),
-                        row.get("away team"),
-                        Integer.parseInt(row.get("home score")),
-                        Integer.parseInt(row.get("away score"))))
-                .toList();
-        assertSameMatches(expected, scoreboard.getSummary());
+        assertSameMatches(matchesIn(table), scoreboard.getSummary());
+    }
+
+    @Given("the summary has been taken")
+    @When("I get the summary")
+    public void iGetTheSummary() {
+        summary = scoreboard.getSummary();
+    }
+
+    @Then("the summary shows these matches in this order:")
+    public void theSummaryShowsInThisOrder(DataTable table) {
+        assertEquals(matchesIn(table), summary);
+    }
+
+    @Then("the summary is empty")
+    public void theSummaryIsEmpty() {
+        assertEquals(List.of(), summary);
     }
 
     @When("{int} threads each start {int} different matches at the same time")
@@ -218,6 +233,16 @@ public class ScoreboardSteps {
     @Then("each scoreboard shows no matches")
     public void eachScoreboardShowsNoMatches() {
         scoreboards.forEach(board -> assertEquals(List.of(), board.getSummary()));
+    }
+
+    private static List<Match> matchesIn(DataTable table) {
+        return table.asMaps().stream()
+                .map(row -> new Match(
+                        row.get("home team"),
+                        row.get("away team"),
+                        Integer.parseInt(row.get("home score")),
+                        Integer.parseInt(row.get("away score"))))
+                .toList();
     }
 
     /** Compares sizes too, so that a duplicate match is not missed. */

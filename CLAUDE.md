@@ -2,7 +2,7 @@
 
 ## Current work
 
-Building feature 'Finish a match'. Read `docs/prd/ODDS and Data - JAVA Coding Task.pdf` before planning or changing related code. Progress: `docs/prd/finish-match.md`
+Building feature 'Get a summary'. Read `docs/prd/ODDS and Data - JAVA Coding Task.pdf` before planning or changing related code. Progress: `docs/prd/get-summary.md`
 
 ## Stack
 

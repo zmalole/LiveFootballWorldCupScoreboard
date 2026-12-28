@@ -2,7 +2,7 @@
 
 Source: core operation 4 in `ODDS and Data - JAVA Coding Task.pdf`
 
-Status: not started
+Status: done
 
 Depends on: [Start a new match](start-new-match.md), [Update the score](update-score.md), [Finish a match](finish-match.md)
 
@@ -23,7 +23,7 @@ List<Match> getSummary()
 record Match(String homeTeam, String awayTeam, int homeScore, int awayScore)
 ```
 
-The minimal `getSummary()` from [Start a new match](start-new-match.md) already returns the matches, and the scoreboard already keeps them in this order. This operation promises the order and covers it with scenarios.
+[Start a new match](start-new-match.md) added a minimal `getSummary()` and already kept the matches in this order, but did not promise it. This operation promises the order in the API and covers it with scenarios. The production logic did not change.
 
 ## Decisions
 
@@ -54,10 +54,10 @@ Expected summary:
 
 ## Scenarios
 
-- [ ] An empty scoreboard gives an empty summary
-- [ ] Matches are ordered by total score, highest first
-- [ ] With equal totals, the most recently started match comes first
-- [ ] Updating a score does not make a match more recent
-- [ ] A match finished and started again counts as newly started
-- [ ] The PRD example gives exactly the expected order
-- [ ] A summary already taken does not change after later updates
+- [x] Matches are ordered by total score, highest first
+- [x] With equal totals, the most recently started match comes first
+- [x] Updating a score does not make a match more recent
+- [x] A match finished and started again counts as newly started
+- [x] The PRD example gives exactly the expected order
+- [x] An empty scoreboard gives an empty summary
+- [x] A summary already taken does not change after a later update

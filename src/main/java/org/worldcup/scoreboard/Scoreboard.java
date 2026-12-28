@@ -36,6 +36,9 @@ public interface Scoreboard {
      */
     Match finishMatch(String homeTeam, String awayTeam);
 
-    /** Returns an unmodifiable snapshot of the matches in progress, in no particular order. */
+    /**
+     * Returns an unmodifiable snapshot of the matches in progress. The highest total score comes first; if tied, the
+     * most recently started match comes first. Updating a score does not make a match more recent.
+     */
     List<Match> getSummary();
 }

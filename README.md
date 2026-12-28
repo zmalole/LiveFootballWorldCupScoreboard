@@ -2,7 +2,7 @@
 
 A plain Java library that keeps the scores of World Cup matches in progress. It has no UI, REST API or database.
 
-**Status:** starting a match, updating its score and finishing it work. The other operations are planned but not implemented yet, and the summary does not promise an order so far. This document describes the intended behaviour.
+**Status:** starting a match, updating its score, finishing it and getting a summary work. Finding a team's live match is planned but not implemented yet. This document describes the intended behaviour.
 
 ## Operations
 
