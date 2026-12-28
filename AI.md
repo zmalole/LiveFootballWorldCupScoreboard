@@ -3,14 +3,14 @@
 ## Summary
 
 <!-- ai-summary:start -->
-Claude Code with the Claude Opus 5.6 model is the only AI tool recorded in this log. It set up the project (Maven, Cucumber, `CLAUDE.md`, git, and hooks that keep this log, enforce scenario-first development, format Java code and run `mvn verify`), wrote the planning documents and `README.md`, and built "Start a new match" and "Update the score" with their tests, plus benchmarks for starting matches and reading the summary; finishing a match, the ordered summary and finding a team's match are planned but not finished. The user set the ATDD/BDD approach, the stack and the formatter, approved a plan before most changes, and made the main product decisions, often by accepting Claude's recommendation: teams identify a match, a score update sends both totals and may lower them, the library is thread-safe, and the additional operation finds a team's live match. They also limited the first scenario to a failing test before allowing the code, required support for thousands of live matches, asked for benchmarks up to a million and questioned the slowest result, which Claude's measurements traced to memory layout after garbage collection rather than the algorithm. After "Update the score" was built, the user directed its refactoring step by step: an enum for the home and away sides, separate files for the helper types and methods, nested `model` and `util` packages, and a `Scoreboard` interface implemented by `InMemoryScoreboard`. The user started three code reviews with Claude Code: the first found two faults in how team names were compared and cleaned, which the user had fixed; the second found three rarer gaps in the same code, which are still open; and the third, run before most of the refactoring, reported no important findings. Claude reported that all Cucumber and JUnit tests and the format check passed after each code change, and that some scenarios passed at once because earlier code already covered them; the log does not record a manual code review or test run by the user, and updating a score has not been benchmarked. Along the way, match storage moved from a list to a map by team name and then to a map with a sorted set, after measurements contradicted Claude's first recommendation, and the first version of the name fix was reworked because a benchmark showed that it slowed down starting a match.
+Claude Code with the Claude Opus 5.6 model is the only AI tool recorded in this log. It set up the project (Maven, Cucumber, `CLAUDE.md`, git, and hooks that keep this log, enforce scenario-first development, format Java code and run `mvn verify`), wrote the planning documents and `README.md`, and built "Start a new match", "Update the score" and "Finish a match" with their tests, plus benchmarks for starting matches and reading the summary; the ordered summary and finding a team's match are planned but not finished. The user set the ATDD/BDD approach, the stack and the formatter, approved a plan before most changes, and made the main product decisions, often by accepting Claude's recommendation: teams identify a match, a score update sends both totals and may lower them, finishing a match returns it with its final score, the library is thread-safe, and the additional operation finds a team's live match. They also limited the first scenario to a failing test before allowing the code, required support for thousands of live matches, asked for benchmarks up to a million, questioned the slowest result (which Claude's measurements traced to memory layout after garbage collection rather than the algorithm), directed the refactoring into a `Scoreboard` interface with `model` and `util` packages, and declined the first plan for finishing a match to have unit tests added. The user started five code reviews with Claude Code: the first found two faults in how team names were compared and cleaned, which the user had fixed; the second found three rarer gaps in the same code, for which the log shows no fix; and the other three, on updating the score and finishing a match, reported no important findings. Claude reported that all Cucumber and JUnit tests and the format check passed for each finished code change, and that the tests for finishing a match caught four deliberate faults; it also reported that some scenarios, including eight of the ten for finishing a match, never failed first because earlier code already covered them. The log does not record a manual code review or test run by the user, and updating a score and finishing a match have not been benchmarked. Along the way, match storage moved from a list to a map by team name and then to a map with a sorted set, after measurements contradicted Claude's first recommendation, and the first version of the name fix was reworked because a benchmark showed that it slowed down starting a match.
 <!-- ai-summary:end -->
 
 <!-- ai-figures:start -->
-- **Prompts:** 66 in 22 sessions, 2026-12-25 to 2026-12-28
-- **Models:** claude-opus-5-6 ×61
-- **Tools:** Bash ×241, Write ×81, Read ×79, Edit ×68, ExitPlanMode ×35, ToolSearch ×27, AskUserQuestion ×15, Agent ×3
-- **Tokens:** 23,885,897 input · 324,379 output (plus subagents: 878,758 input · 27,114 output)
+- **Prompts:** 68 in 22 sessions, 2026-12-25 to 2026-12-28
+- **Models:** claude-opus-5-6 ×63
+- **Tools:** Bash ×256, Read ×83, Write ×82, Edit ×68, ExitPlanMode ×36, ToolSearch ×28, AskUserQuestion ×15, Agent ×3
+- **Tokens:** 24,953,015 input · 332,076 output (plus subagents: 878,758 input · 27,114 output)
 - **Project files changed:** 36
 
 ### Artifacts
@@ -48,6 +48,7 @@ Claude Code with the Claude Opus 5.6 model is the only AI tool recorded in this 
 - Plan: [Move the model and utility classes into nested packages](docs/ai/plans/2026-12-25-175648-move-the-model-and-utility-classes-into-nested-packages.md)
 - Plan: [Extract a Scoreboard interface](docs/ai/plans/2026-12-25-180017-extract-a-scoreboard-interface.md)
 - Plan: [Bring the AI usage summary in AI.md up to date](docs/ai/plans/2026-12-25-180342-bring-the-ai-usage-summary-in-ai-md-up-to-date.md)
+- Plan: [Commit and push 'Finish a match', and open a PR to develop](docs/ai/plans/2026-12-28-154058-commit-and-push-finish-a-match-and-open-a-pr-to-develop.md)
 - Document: `docs/prd/ODDS and Data - JAVA Coding Task.pdf`
 - Document: `CLAUDE.md`
 - Document: `docs/prd/start-new-match.md`
@@ -2384,4 +2385,64 @@ Session `e6b55ad4` · Claude Code 2.1.352 · branch `feature/finish-match` · 1s
 </details>
 
 <!-- ai-log {"date": "2026-12-28", "session": "e6b55ad4", "model": "claude-opus-5-6", "tools": {}, "files": [], "plans": [], "docs": ["CLAUDE.md"], "input": 24034, "output": 7, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-28 15:39:08+01:00 · claude-opus-5-6 · plan mode
+
+Session `972b7768` · Claude Code 2.1.352 · branch `feature/finish-match` · 3m 4s · completed
+
+**Prompt**
+
+> Create a feature branch, commit and push. Open a PR to develop
+
+- **Plan approved:** [Commit and push 'Finish a match', and open a PR to develop](docs/ai/plans/2026-12-28-154058-commit-and-push-finish-a-match-and-open-a-pr-to-develop.md)
+- **Documents used:** `CLAUDE.md`
+- **Files changed:** `~/.claude/plans/users-omalyi-ideaprojects-liv-nifty-toucan-of-972b7768-b5a9-47f5-8684-a7626f055c1b.md`
+- **Tools:** Bash ×8, ToolSearch ×1, Write ×1, ExitPlanMode ×1
+- **Tokens:** 407,086 input (347,670 cache read, 59,402 cache write) · 4,108 output
+- **Context:** 78,226 / 1,000,000 (8%)
+
+<details><summary>Claude's reply</summary>
+
+> The PR to `develop` is open: [#10 Add finishing a match](https://github.com/zmalole/LiveFootballWorldCupScoreboard/pull/10). I haven't merged it.
+>
+> - **Branch:** I used the existing `feature/finish-match`, which I had already created from `develop` for this work.
+> - **Commits:** there are two, as with the last feature: `Add finishing a match` (code, tests and docs) and `Log AI use for finishing a match` (`AI.md`).
+> - **Build:** I ran `mvn clean verify` just before committing, and all 93 tests and the format check pass. GitHub reports no checks on this branch, so that local run is the only one.
+> - **Mergeability:** GitHub hadn't worked this out yet when I checked. I don't expect conflicts, because the branch starts from the latest `develop`.
+>
+> **Not in the PR**
+> - **This session's log entry:** the logging hook will probably change `AI.md` again for this prompt, and may add plan files to `docs/ai/plans`. You can leave those for the next feature branch.
+> - **AI usage summary:** I didn't refresh the written summary at the top of `AI.md`. Run `/ai-summary` if you want it to cover this feature.
+
+</details>
+
+<!-- ai-log {"date": "2026-12-28", "session": "972b7768", "model": "claude-opus-5-6", "tools": {"Bash": 8, "ToolSearch": 1, "Write": 1, "ExitPlanMode": 1}, "files": ["~/.claude/plans/users-omalyi-ideaprojects-liv-nifty-toucan-of-972b7768-b5a9-47f5-8684-a7626f055c1b.md"], "plans": [["Commit and push 'Finish a match', and open a PR to develop", "docs/ai/plans/2026-12-28-154058-commit-and-push-finish-a-match-and-open-a-pr-to-develop.md"]], "docs": ["CLAUDE.md"], "input": 407086, "output": 4108, "agent_input": 0, "agent_output": 0} -->
+
+### 2026-12-28 15:43:08+01:00 · claude-opus-5-6 · auto mode
+
+Session `972b7768` · Claude Code 2.1.352 · branch `feature/finish-match` · 27s · completed
+
+**Prompt**
+
+> /ai-summary
+
+- **Documents used:** `CLAUDE.md`
+- **Tools:** Bash ×7, Read ×4
+- **Tokens:** 660,032 input (529,545 cache read, 130,477 cache write) · 3,589 output
+- **Context:** 209,617 / 1,000,000 (21%)
+
+<details><summary>Claude's reply</summary>
+
+> I've replaced the summary in `AI.md`, and a comparison with the previous version shows that nothing else in the file changed. It now also covers "Finish a match" and the two later code reviews:
+>
+> > Claude Code with the Claude Opus 5.6 model is the only AI tool recorded in this log. It set up the project (Maven, Cucumber, `CLAUDE.md`, git, and hooks that keep this log, enforce scenario-first development, format Java code and run `mvn verify`), wrote the planning documents and `README.md`, and built "Start a new match", "Update the score" and "Finish a match" with their tests, plus benchmarks for starting matches and reading the summary; the ordered summary and finding a team's match are planned but not finished. The user set the ATDD/BDD approach, the stack and the formatter, approved a plan before most changes, and made the main product decisions, often by accepting Claude's recommendation: teams identify a match, a score update sends both totals and may lower them, finishing a match returns it with its final score, the library is thread-safe, and the additional operation finds a team's live match. They also limited the first scenario to a failing test before allowing the code, required support for thousands of live matches, asked for benchmarks up to a million, questioned the slowest result (which Claude's measurements traced to memory layout after garbage collection rather than the algorithm), directed the refactoring into a `Scoreboard` interface with `model` and `util` packages, and declined the first plan for finishing a match to have unit tests added. The user started five code reviews with Claude Code: the first found two faults in how team names were compared and cleaned, which the user had fixed; the second found three rarer gaps in the same code, for which the log shows no fix; and the other three, on updating the score and finishing a match, reported no important findings. Claude reported that all Cucumber and JUnit tests and the format check passed for each finished code change, and that the tests for finishing a match caught four deliberate faults; it also reported that some scenarios, including eight of the ten for finishing a match, never failed first because earlier code already covered them. The log does not record a manual code review or test run by the user, and updating a score and finishing a match have not been benchmarked. Along the way, match storage moved from a list to a map by team name and then to a map with a sorted set, after measurements contradicted Claude's first recommendation, and the first version of the name fix was reworked because a benchmark showed that it slowed down starting a match.
+>
+> - **Your own checks:** if you reviewed the code or ran the tests yourself, tell me and I'll correct the sentence that says the log doesn't record it.
+> - **Not in PR #10 yet:** the new summary is uncommitted, along with the log entry and saved plan from the last prompt.
+>
+> Is this summary accurate, and did you use any other AI tools that should be added?
+
+</details>
+
+<!-- ai-log {"date": "2026-12-28", "session": "972b7768", "model": "claude-opus-5-6", "tools": {"Bash": 7, "Read": 4}, "files": [], "plans": [], "docs": ["CLAUDE.md"], "input": 660032, "output": 3589, "agent_input": 0, "agent_output": 0} -->
 
